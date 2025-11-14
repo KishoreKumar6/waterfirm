@@ -1,0 +1,168 @@
+"use client";
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import axios from "axios";
+import { toast } from "react-toastify";
+import { useRouter } from "next/navigation";
+
+export default function Home() {
+  const [emailOrMobile, setEmailOrMobile] = useState("");
+  const [password, setPassword] = useState("");
+  const router = useRouter();
+
+  const handleLogin = async () => {
+    if (!emailOrMobile || !password) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+
+    const payload = {
+      name: emailOrMobile,
+      password: password,
+      deviceInfo: {
+        platform: "web",
+        os: "Linux",
+        browser: "Edge",
+        device: "browser",
+        ipAddress: "106.51.216.16",
+        fbToken: "",
+      },
+      killSession: true,
+    };
+
+    try {
+      const response = await axios.post(
+        "https://twfroute.perisync.work/api/v1/acc/consumer/login",
+        payload,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-App-Id": 2,
+          },
+        }
+      );
+      localStorage.setItem("water-firm", response.headers.at);
+      toast.success("Login successful!");
+      router.push("/tenant-home");
+    } catch (error) {
+      toast.error("Login failed. Please check your credentials.");
+      console.error("Login error:", error);
+    }
+  };
+
+  const image =
+    "https://development.d2eau5x2ip1t36.amplifyapp.com/images/apartments.png";
+
+  return (
+    <section>
+      <div className="flex w-full items-center">
+        {/* {left side} */}
+        <div className="w-full hidden border min-h-screen bg-[#1c2536]  items-center lg:flex justify-center">
+          <div className="px-15">
+            <h1 className="text-4xl font-bold text-white">
+              Welcome to TWF: The Water Firm
+            </h1>
+            <h2 className="text-gray-500 mt-2">
+              Elevate water management with our smart metering. Join our
+              eco-conscious community and embrace sustainability.
+            </h2>
+            <p className="text-white text-sm mt-6 font-bold">
+              Step into the future with our dynamic client community:
+            </p>
+            <Image
+              src={image}
+              width={930}
+              height={130}
+              alt="image"
+              className="mt-4"
+            />
+          </div>
+        </div>
+        {/* {right side} */}
+
+        <div className="min-h-screen flex items-center justify-center mx-auto bg-white relative">
+          <div className="lg:w-[600px] md:w-[450px] w-full rounded-xl">
+            <div className="max-w-[400px] mx-auto">
+              <Image
+                src="https://development.d2eau5x2ip1t36.amplifyapp.com/images/thewaterfirm.png"
+                width={400}
+                height={100}
+                alt="image"
+              />
+              <h2 className="text-2xl mt-4">Login</h2>
+              <p className="text-md text-gray-600 mb-6 mt-2">
+                Unlock your journey to smarter water usage and much more!
+              </p>
+
+              <div className="space-y-4">
+                <div className="relative">
+                  <label className="text-xs font-medium text-gray-500 absolute left-3 bottom-12">
+                    Email ID / Mobile No
+                  </label>
+                  <input
+                    type="text"
+                    value={emailOrMobile}
+                    onChange={(e) => setEmailOrMobile(e.target.value)}
+                    className="mt-1 w-full px-3 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                    placeholder="Enter email or mobile"
+                  />
+                </div>
+
+                <div className="relative">
+                  <label className="text-xs absolute left-3 bottom-12 font-medium text-gray-500">
+                    Password
+                  </label>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="mt-1 w-full px-3 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                    placeholder="Enter password"
+                  />
+                </div>
+                <p className="text-right text-gray-500 text-sm">
+                  Login via OTP
+                </p>
+
+                <button
+                  className="w-full bg-[#0dcaf0] text-white py-3 rounded-md font-semibold hover:bg-cyan-500 hover:cursor-pointer transition"
+                  onClick={handleLogin}
+                >
+                  LOGIN
+                </button>
+                <p className="text-center text-gray-500 text-sm hover:cursor-pointer">
+                  Forget Password?
+                </p>
+              </div>
+            </div>
+            {/* {footer} */}
+            <div className="absolute right-0 w-full  bottom-7">
+              <div className="mt-6 text-sm text-center text-gray-700">
+                Current version: 3.3.7
+              </div>
+
+              <div className="mt-1 max-w-3xl lg:max-w-lg  mx-auto text-sm text-center justify-center text-gray-700 flex flex-wrap space-x-2">
+                <p className="shrink-0">
+                  © 2024 Perisync Technologies Pvt Ltd - All rights reserved.
+                </p>
+                <Link href="#" className="hover:underline shrink-0">
+                  | Contact Us |
+                </Link>
+                <Link href="#" className="hover:underline">
+                  | Privacy Policy |
+                </Link>
+                <Link href="#" className="hover:underline">
+                  | Terms & Conditions |
+                </Link>
+                <Link href="#" className="hover:underline">
+                  | Refund Policy |
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
