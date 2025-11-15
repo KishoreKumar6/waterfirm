@@ -3,17 +3,35 @@ import Image from "next/image";
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import { usePathname } from "next/navigation";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarHeader,
-} from "@/components/ui/sidebar";
+import { Sidebar } from "@/components/ui/sidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
+import React, { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import axios from "axios";
+import { Badge } from "@/components/ui/badge";
+import {
+  CircleQuestionMark,
+  Maximize2,
+  MoonStar,
+  Bell,
+  User,
+  Mail,
+  LogOut,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useRouter } from "next/navigation";
 
 export default function layout({ children }) {
+  const router = useRouter();
+  const [data, setData] = useState(null);
   const sideBarButtons = [
     { title: "Dashboard", icon: "", path: "/tenant-home" },
     { title: "Analytics", icon: "", path: "/analytics" },
@@ -22,15 +40,151 @@ export default function layout({ children }) {
     { title: "Family Centre", icon: "", path: "/family-centre" },
     { title: "Knowledge Hub", icon: "", path: "/knowledge-hub" },
   ];
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const token = localStorage.getItem("water-firm");
+
+        const response = await axios.get(
+          `https://twfroute.perisync.work/api/v1/tn/consumer/notification?page=1&size=3`,
+          {
+            headers: {
+              "Content-Type": "application/json",
+              "X-App-Id": 2,
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        setData(response.data);
+      } catch (err) {
+        console.log(err.message);
+      }
+    };
+
+    fetchData();
+  }, []);
+
   return (
-    <div className="w-full h-full border">
+    <div className="w-full h-full">
       <div className="flex w-full h-full">
         <SidebarProvider>
           <Sidebar>
             <AppSidebar />
           </Sidebar>
-          <div className="w-full">
-            <SidebarTrigger />
+          <SidebarTrigger />
+          <div className="w-full lg:w-[78%] mt-5 mx-auto">
+            {/* {Header} */}
+            <div className="border border-gray-200 rounded-md mb-5 w-full py-3 px-4 flex gap-1 justify-end">
+              <Badge
+                variant="default | outline | secondary | destructive"
+                className="bg-[#ff9f43] h-8 mt-1 text-white text-sm px-4"
+              >
+                Verification Pending
+                <CircleQuestionMark />
+              </Badge>
+              <div className="hover:bg-gray-100 hover:cursor-pointer px-2 rounded-full">
+                <div className="border hover:bg-gray-100 h-fit mt-2 px-1 py-1 rounded-lg flex items-center">
+                  <Maximize2 size={17} />
+                </div>
+              </div>
+              <div className=" h-fit hover:bg-gray-100 hover:cursor-pointer px-2 py-2 rounded-full text-gray-500 flex items-center">
+                <MoonStar size={22} />
+              </div>
+
+              {/* {Notification} */}
+              <DropdownMenu>
+                <DropdownMenuTrigger className="">
+                  <div className=" h-fit hover:bg-gray-100 hover:cursor-pointer px-2 py-2 rounded-full text-gray-500 flex items-center">
+                    <Bell className="text-gray-500" />
+                  </div>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="border-gray-200 w-100 mt-4 mr-40">
+                  <DropdownMenuLabel>
+                    <div className="flex justify-between">
+                      <p className="">
+                        Notifications{" "}
+                        <span className="text-blue-500">{data?.total}</span>
+                      </p>
+                      <Button className="bg-red-600 hover:bg-red-700">
+                        CLEAR ALL
+                      </Button>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <div>
+                    {data?.data?.map((item, i) => (
+                      <div
+                        key={i}
+                        className="mt-5 px-5 border-b border-gray-200 py-1"
+                      >
+                        <p>{item?.title}</p>
+                        <p>
+                          {" "}
+                          {new Date(item.createdAt).toLocaleString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                            hour: "numeric",
+                            minute: "2-digit",
+                            hour12: true,
+                          })}
+                        </p>
+                        <p className="rounded-md p-2">{item.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div
+                    className="flex justify-center"
+                    onClick={() => router.push("/notifications")}
+                  >
+                    <Button>VIEW ALL</Button>
+                  </div>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger className="h-fit px-4 bg-gray-100 py-2 rounded-full text-gray-500 flex items-center hover:cursor-pointer">
+                  N
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="border-gray-200 w-65 mt-4 mr-40">
+                  <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <div className="">
+                    <DropdownMenuItem className="text-lg ">
+                      Refer a Friend
+                    </DropdownMenuItem>
+                  </div>
+                  <div
+                    className=""
+                    onClick={() => router.push("/user-profile")}
+                  >
+                    <DropdownMenuItem className="text-lg flex">
+                      <User size={20} />
+                      My Profile
+                    </DropdownMenuItem>
+                  </div>
+                  <div
+                    className=""
+                    onClick={() => router.push("/notifications")}
+                  >
+                    <DropdownMenuItem className="text-lg">
+                      {" "}
+                      <Mail />
+                      Notification
+                    </DropdownMenuItem>
+                  </div>
+                  <div>
+                    <DropdownMenuItem className="text-lg text-red-600">
+                      {" "}
+                      <LogOut className="text-red-500" />
+                      Logout
+                    </DropdownMenuItem>
+                  </div>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+
             {children}
           </div>{" "}
         </SidebarProvider>
