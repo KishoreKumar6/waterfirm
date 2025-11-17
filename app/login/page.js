@@ -3,15 +3,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import axios from "axios";
-import { toast } from "react-toastify";
+// import { toast } from "react-toastify";
+import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
 export default function Home() {
   const [emailOrMobile, setEmailOrMobile] = useState("");
   const [password, setPassword] = useState("");
   const router = useRouter();
+  const [otpLogin, setOtpLogin] = useState(false);
+  const [otpSet, setOtpSet] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [loading, setLoading] = useState(false);
+  // console.log(otp, "dsfa");
 
   const handleLogin = async () => {
+    setLoading(true);
     if (!emailOrMobile || !password) {
       toast.error("Please fill in all fields");
       return;
@@ -47,7 +54,93 @@ export default function Home() {
       router.push("/tenant-home");
     } catch (error) {
       toast.error("Login failed. Please check your credentials.");
-      console.error("Login error:", error);
+    }
+  };
+
+  const handleOtp = async () => {
+    setLoading(true);
+    if (!emailOrMobile) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+
+    const payload = {
+      email: emailOrMobile,
+      type: "otp",
+      deviceInfo: {
+        platform: "web",
+        os: "Linux",
+        browser: "Edge",
+        device: "browser",
+        ipAddress: "106.51.216.16",
+        fbToken: "",
+      },
+      killSession: true,
+    };
+
+    try {
+      const token = localStorage.getItem("water-firm");
+      const response = await axios.post(
+        "https://twfroute.perisync.work/api/v1/acc/consumer/login",
+        payload,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-App-Id": 2,
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      toast.success("OTP Sent Successfully!...");
+      setOtpSet(true);
+    } catch (error) {
+      toast.error("Login failed. Please check your credentials.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOtpVerify = async () => {
+    setLoading(true);
+    if (!otp) {
+      toast.error("Please Fill OTP");
+      return;
+    }
+
+    const payload = {
+      email: "kishorekumar20101999@gmail.com",
+      otp: Number(otp),
+      deviceInfo: {
+        platform: "web",
+        os: "Linux",
+        browser: "Edge",
+        device: "browser",
+        ipAddress: "106.51.216.16",
+        fbToken: "",
+      },
+    };
+
+    try {
+      const token = localStorage.getItem("water-firm");
+
+      const response = await axios.post(
+        "https://twfroute.perisync.work/api/v1/acc/consumer/2fa/login",
+        payload,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-App-Id": 2,
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      toast.success("Login Successfully!...");
+      router.push("/tenant-home");
+    } catch (error) {
+      toast.error("Login failed. Please check your credentials.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -91,50 +184,124 @@ export default function Home() {
                 alt="image"
               />
               <h2 className="text-2xl mt-4">Login</h2>
-              <p className="text-md text-gray-600 mb-6 mt-2">
-                Unlock your journey to smarter water usage and much more!
-              </p>
+              {otpLogin ? (
+                <div>
+                  <p className="text-md text-gray-600 mb-6 mt-2">
+                    Enter your verified email id or mobile number to receive an
+                    OTP.
+                  </p>
+                  <div className="relative">
+                    <label className="text-xs font-medium text-gray-500 absolute left-3 bottom-12">
+                      Email ID / Mobile No
+                    </label>
+                    <input
+                      type="text"
+                      value={emailOrMobile}
+                      onChange={(e) => setEmailOrMobile(e.target.value)}
+                      className="mt-1 w-full px-3 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                      placeholder="Enter  ID / Mobile No"
+                    />{" "}
+                  </div>
 
-              <div className="space-y-4">
-                <div className="relative">
-                  <label className="text-xs font-medium text-gray-500 absolute left-3 bottom-12">
-                    Email ID / Mobile No
-                  </label>
-                  <input
-                    type="text"
-                    value={emailOrMobile}
-                    onChange={(e) => setEmailOrMobile(e.target.value)}
-                    className="mt-1 w-full px-3 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
-                    placeholder="Enter email or mobile"
-                  />
+                  {otpSet && (
+                    <div>
+                      <div className="relative mt-3">
+                        <label className="text-xs absolute left-3 bottom-12 font-medium text-gray-500">
+                          OTP
+                        </label>
+                        <input
+                          type="type"
+                          value={otp}
+                          onChange={(e) => setOtp(e.target.value)}
+                          className="mt-1 w-full px-3 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                          placeholder="Enter Your OTP"
+                        />
+                        <p
+                          className="absolute text-xs text-cyan-500 hover:cursor-pointer bottom-5 right-5"
+                          onClick={() => handleOtp()}
+                        >
+                          Resend OTP
+                        </p>
+                      </div>
+                      <p className="text-xs text-gray-500 mt-2">
+                        Enter Your 6 digits OTP
+                      </p>
+                    </div>
+                  )}
+
+                  <p
+                    className="text-right mt-4 text-gray-500 hover:cursor-pointer text-sm"
+                    onClick={() => setOtpLogin(false)}
+                  >
+                    Login via Password
+                  </p>
+
+                  {otpSet ? (
+                    <button
+                      className="w-full bg-[#0dcaf0] text-white py-3 rounded-md font-semibold hover:bg-cyan-500 hover:cursor-pointer transition mt-4"
+                      onClick={() => handleOtpVerify()}
+                    >
+                      {loading ? "Loading..." : "LOGIN"}
+                    </button>
+                  ) : (
+                    <button
+                      className="w-full bg-[#0dcaf0] text-white py-3 rounded-md font-semibold hover:bg-cyan-500 hover:cursor-pointer transition mt-4"
+                      onClick={() => handleOtp()}
+                    >
+                      {loading ? "Loading..." : "GET OTP"}
+                    </button>
+                  )}
                 </div>
+              ) : (
+                <div>
+                  <p className="text-md text-gray-600 mb-6 mt-2">
+                    Unlock your journey to smarter water usage and much more!
+                  </p>
+                  <div className="space-y-4">
+                    <div className="relative">
+                      <label className="text-xs font-medium text-gray-500 absolute left-3 bottom-12">
+                        Email ID / Mobile No
+                      </label>
+                      <input
+                        type="text"
+                        value={emailOrMobile}
+                        onChange={(e) => setEmailOrMobile(e.target.value)}
+                        className="mt-1 w-full px-3 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                        placeholder="Enter email or mobile"
+                      />
+                    </div>
 
-                <div className="relative">
-                  <label className="text-xs absolute left-3 bottom-12 font-medium text-gray-500">
-                    Password
-                  </label>
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="mt-1 w-full px-3 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
-                    placeholder="Enter password"
-                  />
+                    <div className="relative">
+                      <label className="text-xs absolute left-3 bottom-12 font-medium text-gray-500">
+                        Password
+                      </label>
+                      <input
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="mt-1 w-full px-3 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                        placeholder="Enter password"
+                      />
+                    </div>
+                    <p
+                      className="text-right text-gray-500 text-sm hover:cursor-pointer"
+                      onClick={() => setOtpLogin(true)}
+                    >
+                      Login via OTP
+                    </p>
+
+                    <button
+                      className="w-full bg-[#0dcaf0] text-white py-3 rounded-md font-semibold hover:bg-cyan-500 hover:cursor-pointer transition"
+                      onClick={handleLogin}
+                    >
+                      LOGIN
+                    </button>
+                    <p className="text-center text-gray-500 text-sm hover:cursor-pointer">
+                      Forget Password?
+                    </p>
+                  </div>
                 </div>
-                <p className="text-right text-gray-500 text-sm">
-                  Login via OTP
-                </p>
-
-                <button
-                  className="w-full bg-[#0dcaf0] text-white py-3 rounded-md font-semibold hover:bg-cyan-500 hover:cursor-pointer transition"
-                  onClick={handleLogin}
-                >
-                  LOGIN
-                </button>
-                <p className="text-center text-gray-500 text-sm hover:cursor-pointer">
-                  Forget Password?
-                </p>
-              </div>
+              )}
             </div>
             {/* {footer} */}
             <div className="absolute right-0 w-full  bottom-7">

@@ -4,13 +4,34 @@ import { TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import axios from "axios";
 import { Input } from "@/components/ui/input";
-import { toast } from "react-toastify";
+// import { toast } from "react-toastify";
+import { toast } from "sonner";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 
 const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [data, setData] = useState(null);
+  const [otpStep, setOtpStep] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [flagNo, setFlagNo] = useState(null);
+  const [uniqueId, setUniqueId] = useState(null);
+  console.log(uniqueId, "uni");
 
   const [formData, setFormData] = useState({
     username: data?.name,
@@ -83,6 +104,7 @@ const Profile = () => {
         }
       );
       fetchData();
+      // toast.success("Profile updated successfully!");
       toast.success("Profile updated successfully!");
       setIsEditing(false);
     } catch (error) {
@@ -94,8 +116,58 @@ const Profile = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
+  const handleGetOpt = async (flagNo) => {
+    setFlagNo(flagNo);
+    setLoading(true);
+    try {
+      const token = localStorage.getItem("water-firm");
+
+      const response = await axios.get(
+        `https://twfroute.perisync.work/api/v1/acc/profile/toggleEmailMobile?flag=${flagNo}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-App-Id": 2,
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      setOtpStep(true);
+      setUniqueId(response.data.msg);
+      toast.success("OTP Sent Successfully!...");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (flagNo) => {
+    try {
+      const token = localStorage.getItem("water-firm");
+
+      await axios.put(
+        "https://twfroute.perisync.work/api/v1/acc/profile/verifyEmailMobile",
+        {
+          flag: flagNo,
+          otp: Number(otp),
+          uniqueId: uniqueId,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-App-Id": 2,
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      fetchData();
+      toast.success("Verified Successfully!...");
+      setIsEditing(false);
+    } catch (error) {
+      toast.error("Failed to Verify!");
+    }
+  };
 
   return (
     <div>
@@ -165,8 +237,27 @@ const Profile = () => {
                 <p>{data?.familyParticipants}</p>
               )}
             </div>
+
+            {/* {Phone No} */}
             <div>
-              <p className="text-gray-500">Mobile No</p>
+              <div className="flex gap-3">
+                <p className="text-gray-500">Mobile No</p>
+                {data?.phoneNo === "" ? (
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <img
+                        src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmY5NTAwIiBkPSJNMTMgOWExIDEgMCAxIDEtMiAwYTEgMSAwIDAgMSAyIDBtLTEgMi43NWEuNzUuNzUgMCAwIDEgLjc1Ljc1djVhLjc1Ljc1IDAgMSAxLTEuNSAwdi01YS43NS43NSAwIDAgMSAuNzUtLjc1Ii8+PHBhdGggZmlsbD0iI2ZmOTUwMCIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMTQuMjcgMy45OTNhMi43NSAyLjc1IDAgMCAwLTQuNTQgMGwtLjQzMi42MzJhNzYgNzYgMCAwIDAtNi45NDQgMTIuNTYzbC0uMDkuMjA4YTIuNTEgMi41MSAwIDAgMCAyLjAyNCAzLjQ5N2E2OS40IDY5LjQgMCAwIDAgMTUuNDI0IDBhMi41MSAyLjUxIDAgMCAwIDIuMDI0LTMuNDk3bC0uMDktLjIwOGE3NiA3NiAwIDAgMC02Ljk0NC0xMi41NjN6bS0zLjMwMi44NDZhMS4yNSAxLjI1IDAgMCAxIDIuMDY0IDBsLjQzMi42MzJhNzQuNCA3NC40IDAgMCAxIDYuODA2IDEyLjMxNWwuMDkuMjA4YTEuMDEgMS4wMSAwIDAgMS0uODE0IDEuNDA4Yy01LjAxNS41Ni0xMC4wNzcuNTYtMTUuMDkyIDBhMS4wMSAxLjAxIDAgMCAxLS44MTUtMS40MDhsLjA5LS4yMDhhNzQuNSA3NC41IDAgMCAxIDYuODA3LTEyLjMxNXoiIGNsaXAtcnVsZT0iZXZlbm9kZCIvPjwvc3ZnPg=="
+                        className=""
+                      />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Please Add Mobile No</p>
+                    </TooltipContent>
+                  </Tooltip>
+                ) : (
+                  ""
+                )}
+              </div>
               {isEditing ? (
                 <Input
                   name="phoneNo"
@@ -174,19 +265,222 @@ const Profile = () => {
                   onChange={handleInput}
                 />
               ) : (
-                <p>{data?.phoneNo || "---"}</p>
+                <div className="flex gap-3">
+                  <p>{data?.phoneNo || "---"}</p>{" "}
+                  {data?.phoneNo === "" ? (
+                    ""
+                  ) : (
+                    <Dialog>
+                      <form>
+                        <DialogTrigger asChild>
+                          {data?.mobileVerified ? (
+                            <div className="flex gap-3">
+                              <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjMDBmZjA4IiBkPSJtMjMgMTJsLTIuNDQtMi43OGwuMzQtMy42OGwtMy42MS0uODJsLTEuODktMy4xOEwxMiAzTDguNiAxLjU0TDYuNzEgNC43MmwtMy42MS44MWwuMzQgMy42OEwxIDEybDIuNDQgMi43OGwtLjM0IDMuNjlsMy42MS44MmwxLjg5IDMuMThMMTIgMjFsMy40IDEuNDZsMS44OS0zLjE4bDMuNjEtLjgybC0uMzQtMy42OHptLTEzIDVsLTQtNGwxLjQxLTEuNDFMMTAgMTQuMTdsNi41OS02LjU5TDE4IDl6Ii8+PC9zdmc+" />
+                              <p>Verified</p>
+                            </div>
+                          ) : (
+                            <Button
+                              variant="outline"
+                              className="bg-amber-500 hover:text-white border-none text-white px-4 rounded-3xl hover:bg-amber-600"
+                            >
+                              Verify
+                            </Button>
+                          )}
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[425px]">
+                          <DialogHeader>
+                            <DialogTitle>Verify Your Mobile Number</DialogTitle>
+                          </DialogHeader>
+                          <div className="grid gap-4">
+                            <div className="grid gap-3">
+                              <Label htmlFor="name-1">Mobile Number</Label>
+                              <p
+                                id="name-1"
+                                name="name"
+                                className="text-gray-500 border-gray-300 border px-3 py-2 rounded-md"
+                              >
+                                {data?.phoneNo}
+                              </p>
+                              {otpStep ? (
+                                <div className="flex gap-2">
+                                  <Input
+                                    id="otp"
+                                    value={otp}
+                                    type="number"
+                                    onChange={(e) => setOtp(e.target.value)}
+                                    placeholder="Enter OTP"
+                                    maxLength={6}
+                                    inputMode="numeric"
+                                  />
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => handleGetOpt()}
+                                  >
+                                    {loading
+                                      ? "Resending OTP..."
+                                      : "Resend OTP"}
+                                  </Button>
+                                </div>
+                              ) : (
+                                ""
+                              )}
+                            </div>
+                          </div>
+                          <DialogFooter>
+                            <DialogClose asChild>
+                              <Button
+                                variant="outline"
+                                onClick={() => setOtpStep(false)}
+                              >
+                                Cancel
+                              </Button>
+                            </DialogClose>
+                            {otpStep ? (
+                              <Button
+                                type="submit"
+                                className="bg-green-500 hover:bg-green-600"
+                                onClick={() => handleVerifyOtp(2)}
+                              >
+                                Verify
+                              </Button>
+                            ) : (
+                              <Button
+                                type="submit"
+                                className="bg-green-500 hover:bg-green-600"
+                                onClick={() => handleGetOpt(2)}
+                              >
+                                {loading ? "Getting OTP..." : " GET OTP"}
+                              </Button>
+                            )}
+                          </DialogFooter>
+                        </DialogContent>
+                      </form>
+                    </Dialog>
+                  )}
+                </div>
               )}
             </div>
+
+            {/* {email id} */}
             <div>
-              <p className="text-gray-500">Email ID</p>
+              <div className="flex gap-3">
+                <p className="text-gray-500">Email ID</p>
+                {data?.email === "" ? (
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <img
+                        src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmY5NTAwIiBkPSJNMTMgOWExIDEgMCAxIDEtMiAwYTEgMSAwIDAgMSAyIDBtLTEgMi43NWEuNzUuNzUgMCAwIDEgLjc1Ljc1djVhLjc1Ljc1IDAgMSAxLTEuNSAwdi01YS43NS43NSAwIDAgMSAuNzUtLjc1Ii8+PHBhdGggZmlsbD0iI2ZmOTUwMCIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMTQuMjcgMy45OTNhMi43NSAyLjc1IDAgMCAwLTQuNTQgMGwtLjQzMi42MzJhNzYgNzYgMCAwIDAtNi45NDQgMTIuNTYzbC0uMDkuMjA4YTIuNTEgMi41MSAwIDAgMCAyLjAyNCAzLjQ5N2E2OS40IDY5LjQgMCAwIDAgMTUuNDI0IDBhMi41MSAyLjUxIDAgMCAwIDIuMDI0LTMuNDk3bC0uMDktLjIwOGE3NiA3NiAwIDAgMC02Ljk0NC0xMi41NjN6bS0zLjMwMi44NDZhMS4yNSAxLjI1IDAgMCAxIDIuMDY0IDBsLjQzMi42MzJhNzQuNCA3NC40IDAgMCAxIDYuODA2IDEyLjMxNWwuMDkuMjA4YTEuMDEgMS4wMSAwIDAgMS0uODE0IDEuNDA4Yy01LjAxNS41Ni0xMC4wNzcuNTYtMTUuMDkyIDBhMS4wMSAxLjAxIDAgMCAxLS44MTUtMS40MDhsLjA5LS4yMDhhNzQuNSA3NC41IDAgMCAxIDYuODA3LTEyLjMxNXoiIGNsaXAtcnVsZT0iZXZlbm9kZCIvPjwvc3ZnPg=="
+                        className=""
+                      />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Please Add Email Id</p>
+                    </TooltipContent>
+                  </Tooltip>
+                ) : (
+                  ""
+                )}
+              </div>
               {isEditing ? (
                 <Input
                   name="email"
-                  value={formData.email}
+                  value={formData?.email}
                   onChange={handleInput}
                 />
               ) : (
-                <p>{data?.email || "---"}</p>
+                <div className="flex gap-3">
+                  <p>{data?.email || "---"}</p>
+                  {data?.email === "" ? (
+                    ""
+                  ) : (
+                    <Dialog>
+                      <form>
+                        <DialogTrigger asChild>
+                          {data?.emailVerified ? (
+                            <div className="flex gap-3">
+                              <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjMDBmZjA4IiBkPSJtMjMgMTJsLTIuNDQtMi43OGwuMzQtMy42OGwtMy42MS0uODJsLTEuODktMy4xOEwxMiAzTDguNiAxLjU0TDYuNzEgNC43MmwtMy42MS44MWwuMzQgMy42OEwxIDEybDIuNDQgMi43OGwtLjM0IDMuNjlsMy42MS44MmwxLjg5IDMuMThMMTIgMjFsMy40IDEuNDZsMS44OS0zLjE4bDMuNjEtLjgybC0uMzQtMy42OHptLTEzIDVsLTQtNGwxLjQxLTEuNDFMMTAgMTQuMTdsNi41OS02LjU5TDE4IDl6Ii8+PC9zdmc+" />
+                              <p>Verified</p>
+                            </div>
+                          ) : (
+                            <Button
+                              variant="outline"
+                              className="bg-amber-500 hover:text-white border-none text-white px-4 rounded-3xl hover:bg-amber-600"
+                            >
+                              Verify
+                            </Button>
+                          )}
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[425px]">
+                          <DialogHeader>
+                            <DialogTitle>Verify Your Email</DialogTitle>
+                          </DialogHeader>
+                          <div className="grid gap-4">
+                            <div className="grid gap-3">
+                              <Label htmlFor="name-1">Email</Label>
+                              <p
+                                id="name-1"
+                                name="name"
+                                className="text-gray-500 border-gray-300 border px-3 py-2 rounded-md"
+                              >
+                                {data?.email}
+                              </p>
+                            </div>
+                            {otpStep ? (
+                              <div className="flex gap-2">
+                                <Input
+                                  id="otp"
+                                  value={otp}
+                                  type="number"
+                                  onChange={(e) => setOtp(e.target.value)}
+                                  placeholder="Enter OTP"
+                                  maxLength={6}
+                                  inputMode="numeric"
+                                />
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  onClick={() => handleGetOpt()}
+                                >
+                                  {loading ? "Resending OTP..." : "Resend OTP"}
+                                </Button>
+                              </div>
+                            ) : (
+                              ""
+                            )}
+                          </div>
+                          <DialogFooter>
+                            <DialogClose asChild>
+                              <Button
+                                variant="outline"
+                                onClick={() => setOtpStep(false)}
+                              >
+                                Cancel
+                              </Button>
+                            </DialogClose>
+                            {otpStep ? (
+                              <Button
+                                type="submit"
+                                className="bg-green-500 hover:bg-green-600"
+                                onClick={() => handleVerifyOtp(1)}
+                              >
+                                Verify
+                              </Button>
+                            ) : (
+                              <Button
+                                type="submit"
+                                className="bg-green-500 hover:bg-green-600"
+                                onClick={() => handleGetOpt(1)}
+                              >
+                                {loading ? "Getting OTP..." : " GET OTP"}
+                              </Button>
+                            )}
+                          </DialogFooter>
+                        </DialogContent>
+                      </form>
+                    </Dialog>
+                  )}
+                </div>
               )}
             </div>
           </div>

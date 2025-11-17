@@ -10,6 +10,10 @@ import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import axios from "axios";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+
 import {
   CircleQuestionMark,
   Maximize2,
@@ -28,9 +32,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from "next/navigation";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 export default function layout({ children }) {
   const router = useRouter();
+  const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
   const sideBarButtons = [
     { title: "Dashboard", icon: "", path: "/tenant-home" },
@@ -65,6 +80,34 @@ export default function layout({ children }) {
     fetchData();
   }, []);
 
+  const handleLogout = async () => {
+    setLoading(true);
+    try {
+      const token = localStorage.getItem("water-firm");
+
+      const response = await axios.delete(
+        "https://twfroute.perisync.work/api/v1/acc/profile/logout",
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-App-Id": 2,
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.status === 200) {
+        localStorage.removeItem("water-firm");
+        toast.success("Logged out successfully!");
+        router.push("/login");
+      }
+    } catch (err) {
+      toast.error("Error Logging Out!...");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="w-full h-full">
       <div className="flex w-full h-full">
@@ -75,14 +118,50 @@ export default function layout({ children }) {
           <SidebarTrigger />
           <div className="w-full lg:w-[78%] mt-5 mx-auto">
             {/* {Header} */}
-            <div className="border border-gray-200 rounded-md mb-5 w-full py-3 px-4 flex gap-1 justify-end">
-              <Badge
+            <div className="border border-gray-200 rounded-md mb-5 w-full py-3 px-4 flex gap-1 justify-end sticky z-50 top-5 bg-white">
+              {/* {verification} */}
+              <DropdownMenu>
+                <DropdownMenuTrigger className="bg-amber-500 hover:bg-amber-600 rounded-3xl px-4 py-1 text-white hover:text-white">
+                  Verification
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent className="border-gray-200 w-100 mt-4 mr-40">
+                  <DropdownMenuLabel>
+                    <div className="flex justify-between">
+                      <p>Reminder</p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="text-sm bg-white">
+                    <ul className="list-disc pl-4 space-y-1">
+                      <li>
+                        Unlock the full potential of your account by verifying
+                        your email address and mobile number! Here’s what you
+                        gain.
+                      </li>
+                      <li>
+                        Flexibility in Login: Choose to sign in effortlessly
+                        with either your email ID or mobile number, saying
+                        goodbye to remembering usernames.
+                      </li>
+                    </ul>
+                  </DropdownMenuItem>
+                  <div
+                    className="flex justify-center mt-2 mb-2"
+                    onClick={() => router.push("/user-profile")}
+                  >
+                    <Button>Verify</Button>
+                  </div>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              {/* <Badge
                 variant="default | outline | secondary | destructive"
                 className="bg-[#ff9f43] h-8 mt-1 text-white text-sm px-4"
               >
                 Verification Pending
                 <CircleQuestionMark />
-              </Badge>
+              </Badge> */}
               <div className="hover:bg-gray-100 hover:cursor-pointer px-2 rounded-full">
                 <div className="border hover:bg-gray-100 h-fit mt-2 px-1 py-1 rounded-lg flex items-center">
                   <Maximize2 size={17} />
@@ -91,7 +170,6 @@ export default function layout({ children }) {
               <div className=" h-fit hover:bg-gray-100 hover:cursor-pointer px-2 py-2 rounded-full text-gray-500 flex items-center">
                 <MoonStar size={22} />
               </div>
-
               {/* {Notification} */}
               <DropdownMenu>
                 <DropdownMenuTrigger className="">
@@ -112,37 +190,38 @@ export default function layout({ children }) {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <div>
-                    {data?.data?.map((item, i) => (
+                  <DropdownMenuItem className="text-lg bg-white">
+                    <div className="bg-white">
+                      {data?.data?.map((item, i) => (
+                        <div
+                          key={i}
+                          className="mt-5 px-5 border-b border-gray-200 py-1 hover:bg-gray-100"
+                        >
+                          <p>{item?.title}</p>
+                          <p>
+                            {" "}
+                            {new Date(item.createdAt).toLocaleString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                              hour: "numeric",
+                              minute: "2-digit",
+                              hour12: true,
+                            })}
+                          </p>
+                          <p className="rounded-md p-2">{item.description}</p>
+                        </div>
+                      ))}
                       <div
-                        key={i}
-                        className="mt-5 px-5 border-b border-gray-200 py-1"
+                        className="flex justify-center mt-2 mb-2"
+                        onClick={() => router.push("/notifications")}
                       >
-                        <p>{item?.title}</p>
-                        <p>
-                          {" "}
-                          {new Date(item.createdAt).toLocaleString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                            hour: "numeric",
-                            minute: "2-digit",
-                            hour12: true,
-                          })}
-                        </p>
-                        <p className="rounded-md p-2">{item.description}</p>
+                        <Button>ViIEW ALL</Button>
                       </div>
-                    ))}
-                  </div>
-                  <div
-                    className="flex justify-center"
-                    onClick={() => router.push("/notifications")}
-                  >
-                    <Button>VIEW ALL</Button>
-                  </div>
+                    </div>
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-
               <DropdownMenu>
                 <DropdownMenuTrigger className="h-fit px-4 bg-gray-100 py-2 rounded-full text-gray-500 flex items-center hover:cursor-pointer">
                   N
@@ -174,7 +253,7 @@ export default function layout({ children }) {
                       Notification
                     </DropdownMenuItem>
                   </div>
-                  <div>
+                  <div onClick={() => handleLogout()}>
                     <DropdownMenuItem className="text-lg text-red-600">
                       {" "}
                       <LogOut className="text-red-500" />
