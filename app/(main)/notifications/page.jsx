@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import axios from "axios";
+import { toast } from "sonner";
 
 const userNotification = () => {
   const [loading, setLoading] = useState(true);
@@ -26,7 +27,7 @@ const userNotification = () => {
         );
         setData(response.data);
       } catch (err) {
-        setError(err.message);
+        toast.error("Failed to fetch data");
       } finally {
         setLoading(false);
       }

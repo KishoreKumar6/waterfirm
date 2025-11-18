@@ -15,6 +15,8 @@ export default function Home() {
   const [otpSet, setOtpSet] = useState(false);
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
+  const apiEndpoint = process.env.NEXT_PUBLIC_API_ENDPOINT;
+
   // console.log(otp, "dsfa");
 
   const handleLogin = async () => {
@@ -40,7 +42,7 @@ export default function Home() {
 
     try {
       const response = await axios.post(
-        "https://twfroute.perisync.work/api/v1/acc/consumer/login",
+        `${apiEndpoint}/api/v1/acc/consumer/login`,
         payload,
         {
           headers: {
@@ -81,7 +83,7 @@ export default function Home() {
     try {
       const token = localStorage.getItem("water-firm");
       const response = await axios.post(
-        "https://twfroute.perisync.work/api/v1/acc/consumer/login",
+        `${apiEndpoint}/api/v1/acc/consumer/login`,
         payload,
         {
           headers: {
@@ -108,7 +110,7 @@ export default function Home() {
     }
 
     const payload = {
-      email: "kishorekumar20101999@gmail.com",
+      email: emailOrMobile,
       otp: Number(otp),
       deviceInfo: {
         platform: "web",
@@ -124,7 +126,7 @@ export default function Home() {
       const token = localStorage.getItem("water-firm");
 
       const response = await axios.post(
-        "https://twfroute.perisync.work/api/v1/acc/consumer/2fa/login",
+        `${apiEndpoint}/api/v1/acc/consumer/2fa/login`,
         payload,
         {
           headers: {

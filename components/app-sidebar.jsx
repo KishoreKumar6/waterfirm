@@ -35,7 +35,7 @@ export function AppSidebar() {
 
   return (
     <Sidebar className="border-gray-300">
-      <SidebarContent className="bg-white">
+      <SidebarContent className="bg-white/50">
         <SidebarGroup>
           <SidebarGroupLabel>
             <div className="flex gap-3 items-center mt-3">

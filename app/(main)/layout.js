@@ -32,6 +32,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from "next/navigation";
+import { Moon, Sun } from "lucide-react";
+
 import {
   Dialog,
   DialogClose,
@@ -42,19 +44,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { useTheme } from "next-themes";
 
 export default function layout({ children }) {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
-  const sideBarButtons = [
-    { title: "Dashboard", icon: "", path: "/tenant-home" },
-    { title: "Analytics", icon: "", path: "/analytics" },
-    { title: "Custom Profile", icon: "", path: "/custom-profile" },
-    { title: "My Bills", icon: "", path: "/my-bills" },
-    { title: "Family Centre", icon: "", path: "/family-centre" },
-    { title: "Knowledge Hub", icon: "", path: "/knowledge-hub" },
-  ];
+  const { setTheme } = useTheme();
+  const apiEndpoint = process.env.NEXT_PUBLIC_API_ENDPOINT_TC;
 
   useEffect(() => {
     const fetchData = async () => {
@@ -62,7 +59,7 @@ export default function layout({ children }) {
         const token = localStorage.getItem("water-firm");
 
         const response = await axios.get(
-          `https://twfroute.perisync.work/api/v1/tn/consumer/notification?page=1&size=3`,
+          `${apiEndpoint}/api/v1/tn/consumer/notification?page=1&size=3`,
           {
             headers: {
               "Content-Type": "application/json",
@@ -86,7 +83,7 @@ export default function layout({ children }) {
       const token = localStorage.getItem("water-firm");
 
       const response = await axios.delete(
-        "https://twfroute.perisync.work/api/v1/acc/profile/logout",
+        `${apiEndpoint}/api/v1/acc/profile/logout`,
         {
           headers: {
             "Content-Type": "application/json",
@@ -118,7 +115,7 @@ export default function layout({ children }) {
           <SidebarTrigger />
           <div className="w-full lg:w-[78%] mt-5 mx-auto">
             {/* {Header} */}
-            <div className="border border-gray-200 rounded-md mb-5 w-full py-3 px-4 flex gap-1 justify-end sticky z-50 top-5 bg-white">
+            <div className="border border-gray-200 rounded-md mb-5 w-full py-3 px-4 flex gap-1 justify-end sticky z-50 top-5 bg-white/50">
               {/* {verification} */}
               <DropdownMenu>
                 <DropdownMenuTrigger className="bg-amber-500 hover:bg-amber-600 rounded-3xl px-4 py-1 text-white hover:text-white">
@@ -154,7 +151,6 @@ export default function layout({ children }) {
                   </div>
                 </DropdownMenuContent>
               </DropdownMenu>
-
               {/* <Badge
                 variant="default | outline | secondary | destructive"
                 className="bg-[#ff9f43] h-8 mt-1 text-white text-sm px-4"
@@ -167,9 +163,27 @@ export default function layout({ children }) {
                   <Maximize2 size={17} />
                 </div>
               </div>
-              <div className=" h-fit hover:bg-gray-100 hover:cursor-pointer px-2 py-2 rounded-full text-gray-500 flex items-center">
-                <MoonStar size={22} />
-              </div>
+              {/* {darkMode} */}{" "}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="icon">
+                    <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+                    <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+                    <span className="sr-only">Toggle theme</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setTheme("light")}>
+                    Light
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTheme("dark")}>
+                    Dark
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTheme("system")}>
+                    System
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               {/* {Notification} */}
               <DropdownMenu>
                 <DropdownMenuTrigger className="">

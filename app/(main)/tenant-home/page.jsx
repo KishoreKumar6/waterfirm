@@ -4,19 +4,40 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 // import Chart from "react-apexcharts";
 // import moment from "moment";
-import { Bar, BarChart } from "recharts";
+import { Bar, BarChart, XAxis, LineChart, Line } from "recharts";
+import { toast } from "sonner";
 import {
   ChartContainer,
   ChartTooltipContent,
   ChartTooltip,
 } from "@/components/ui/chart";
+import { ChevronDownIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Label } from "@/components/ui/label";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 const tenantHome = () => {
   const router = useRouter();
   const [data, setData] = useState(null);
   const [month, setMonth] = useState(null);
   const [year, setYear] = useState(null);
-  // const currentDate = new Date();
+  const [open, setOpen] = useState(false);
+  const [date, setDate] = useState(undefined);
+  const [formattedDate, setFormattedDate] = useState("10/2025");
+  const apiEndpoint = process.env.NEXT_PUBLIC_API_ENDPOINT;
+  const apiEndpointTC = process.env.NEXT_PUBLIC_API_ENDPOINT_TC;
+
+  const formattedStartDate = new Date().toLocaleDateString("en-US", {
+    month: "2-digit",
+    year: "numeric",
+  });
+
+  console.log(formattedStartDate, "date");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -24,7 +45,7 @@ const tenantHome = () => {
         const token = localStorage.getItem("water-firm");
 
         const response = await axios.get(
-          `https://twfroute.perisync.work/api/v1/tc/tenant/usageWithBillValue`,
+          `${apiEndpointTC}/api/v1/tc/tenant/usageWithBillValue`,
           {
             headers: {
               "Content-Type": "application/json",
@@ -35,7 +56,7 @@ const tenantHome = () => {
         );
         setData(response.data);
       } catch (err) {
-        console.error(err.message);
+        toast.error("Failed to fetch data");
       }
     };
 
@@ -48,7 +69,7 @@ const tenantHome = () => {
         const token = localStorage.getItem("water-firm");
 
         const response = await axios.get(
-          `https://twfroute.perisync.work/api/v1/tc/tenant/twoMonths?startDate=11/2025&endDate=02/2023`,
+          `${apiEndpointTC}/api/v1/tc/tenant/twoMonths?startDate=${formattedStartDate}&endDate=${formattedDate}`,
           {
             headers: {
               "Content-Type": "application/json",
@@ -59,12 +80,12 @@ const tenantHome = () => {
         );
         setMonth(response.data);
       } catch (err) {
-        console.error(err.message);
+        toast.error("Failed to fetch data");
       }
     };
 
     fetchData();
-  }, []);
+  }, [formattedDate, formattedStartDate]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -72,7 +93,7 @@ const tenantHome = () => {
         const token = localStorage.getItem("water-firm");
 
         const response = await axios.get(
-          `https://twfroute.perisync.work/api/v1/tc/tenant/twoYears`,
+          `${apiEndpointTC}/api/v1/tc/tenant/twoYears`,
           {
             headers: {
               "Content-Type": "application/json",
@@ -83,21 +104,12 @@ const tenantHome = () => {
         );
         setYear(response.data);
       } catch (err) {
-        console.error(err.message);
+        toast.error("Failed to fetch data");
       }
     };
 
     fetchData();
   }, []);
-
-  // const chartData = [
-  //   { month: "January", desktop: 186, mobile: 80 },
-  //   { month: "February", desktop: 305, mobile: 200 },
-  //   { month: "March", desktop: 237, mobile: 120 },
-  //   { month: "April", desktop: 73, mobile: 190 },
-  //   { month: "May", desktop: 209, mobile: 130 },
-  //   { month: "June", desktop: 214, mobile: 140 },
-  // ];
 
   const chartConfig = {
     desktop: {
@@ -108,6 +120,18 @@ const tenantHome = () => {
       label: "Mobile",
       color: "#60a5fa",
     },
+  };
+
+  const handleSelect = (newDate) => {
+    if (newDate) {
+      setDate(newDate);
+      const formatted = newDate.toLocaleDateString("en-US", {
+        month: "2-digit",
+        year: "numeric",
+      });
+      setFormattedDate(formatted);
+      setOpen(false);
+    }
   };
 
   const monthData =
@@ -124,6 +148,7 @@ const tenantHome = () => {
 
     const curr = year.events.CurrentYear || [];
     const prev = year.events.PreviousYear || [];
+    const start = year.events.CurrentYear.map((item) => item.start) || [];
 
     const maxLength = Math.max(curr.length, prev.length);
     const list = [];
@@ -132,10 +157,20 @@ const tenantHome = () => {
       const currItem = curr[i];
       const prevItem = prev[i];
 
-      const month =
-        (currItem && currItem.start ? currItem.start.slice(5, 7) : null) ||
-        (prevItem && prevItem.start ? prevItem.start.slice(5, 7) : null) ||
-        String(i + 1);
+      const month = [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+      ];
 
       list.push({
         month: month,
@@ -146,16 +181,6 @@ const tenantHome = () => {
 
     return list;
   }, [year]);
-
-  const currentYear = year?.events?.CurrentYear?.map((item, i) => ({}));
-  const chartData = [
-    { month: "January", desktop: 186, mobile: 80 },
-    { month: "February", desktop: 305, mobile: 200 },
-    { month: "March", desktop: 237, mobile: 120 },
-    { month: "April", desktop: 73, mobile: 190 },
-    { month: "May", desktop: 209, mobile: 130 },
-    { month: "June", desktop: 214, mobile: 140 },
-  ];
 
   return (
     <div className="w-full  mx-auto">
@@ -214,60 +239,97 @@ const tenantHome = () => {
             </div>
 
             <div className="w-full">
+              <div className="flex justify-between mt-3">
+                <p>Nov 2025</p>
+                <div className="flex flex-col gap-3">
+                  <Label htmlFor="date" className="px-1">
+                    Compare with
+                  </Label>
+                  <Popover open={open} onOpenChange={setOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        id="date"
+                        className="w-48 justify-between font-normal"
+                      >
+                        {formattedDate || "Select date"}
+                        <ChevronDownIcon />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent
+                      className="w-auto overflow-hidden p-0"
+                      align="start"
+                    >
+                      <Calendar
+                        mode="single"
+                        selected={date}
+                        captionLayout="dropdown"
+                        onSelect={handleSelect}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              </div>
               <ChartContainer
                 config={chartConfig}
                 className="min-h-[200px] w-full"
               >
-                <BarChart accessibilityLayer data={monthData}>
-                  <Bar dataKey="value" fill="var(--color-desktop)" radius={4} />
+                <LineChart accessibilityLayer data={monthData}>
+                  <XAxis
+                    dataKey="start"
+                    tickFormatter={(date) =>
+                      new Date(date).toLocaleString("en", { month: "short" })
+                    }
+                    stroke="#6b7280"
+                  />
+                  <Line
+                    dataKey="value"
+                    fill="var(--color-desktop)"
+                    radius={4}
+                  />
                   <ChartTooltip content={<ChartTooltipContent />} />
-                </BarChart>
+                </LineChart>
               </ChartContainer>
+              <div className="flex justify-center gap-6">
+                <p>{formattedStartDate}</p>
+                <p>{formattedDate}</p>
+              </div>
             </div>
           </div>
         </div>
 
+        {/* {Yearly Consumption} */}
         <div>
           <div className="p-4 border border-gray-200 mt-5 rounded-md">
             <div className="flex justify-between border-b border-gray-200 pb-3">
-              <p className="text-lg">Monthly Consumption</p>
+              <p className="text-lg">Yearly Consumption</p>
             </div>
-
-            <div className="w-full">
-              {/* <ChartContainer
-                config={chartConfig}
-                className="min-h-[200px] w-full"
-              >
-                <BarChart data={yearData}>
-                  <Bar
-                    dataKey="current"
-                    fill="var(--color-desktop)"
-                    radius={4}
-                  />
-                  <Bar
-                    dataKey="previous"
-                    fill="var(--color-mobile)"
-                    radius={4}
-                  />
-
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                </BarChart>
-              </ChartContainer> */}
-
-              <ChartContainer
-                config={chartConfig}
-                className="min-h-[200px] w-full"
-              >
-                <BarChart accessibilityLayer data={chartData}>
-                  <Bar
-                    dataKey="desktop"
-                    fill="var(--color-desktop)"
-                    radius={4}
-                  />
-                  <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
-                </BarChart>
-              </ChartContainer>
-            </div>
+            <ChartContainer
+              config={chartConfig}
+              className="min-h-[200px] w-full"
+            >
+              <LineChart accessibilityLayer data={yearData}>
+                <XAxis
+                  dataKey="month"
+                  tickFormatter={(value) => {
+                    const date = new Date(2024, Number(value) - 1);
+                    return date.toLocaleString("en-US", { month: "short" });
+                  }}
+                  stroke="#6b7280"
+                />
+                <Line
+                  dataKey="current"
+                  fill="var(--color-desktop)"
+                  radius={4}
+                />
+                <Line
+                  dataKey="previous"
+                  fill="var(--color-mobile)"
+                  radius={4}
+                />
+                <ChartTooltip content={<ChartTooltipContent />} />
+              </LineChart>
+            </ChartContainer>
           </div>
         </div>
       </div>
