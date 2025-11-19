@@ -23,11 +23,15 @@ import {
 
 const items = [
   { title: "Dashboard", icon: Home, url: "/tenant-home" },
-  { title: "Analytics", icon: ChartLine, url: "/analytics" },
-  { title: "Custom Profile", icon: Clock7, url: "/custom-profile" },
-  { title: "My Bills", icon: FileChartColumn, url: "/my-bills" },
-  { title: "Family Centre", icon: Users, url: "/family-centre" },
-  { title: "Knowledge Hub", icon: CircleQuestionMark, url: "/knowledge-hub" },
+  { title: "Analytics", icon: ChartLine, url: "/tenant/analytics" },
+  { title: "Custom Profile", icon: Clock7, url: "/tenant/custom-profile" },
+  { title: "My Bills", icon: FileChartColumn, url: "/tenant/invoice" },
+  { title: "Family Centre", icon: Users, url: "/tenant/familyManagement" },
+  {
+    title: "Knowledge Hub",
+    icon: CircleQuestionMark,
+    url: "/tenant/knowledge-hub",
+  },
 ];
 
 export function AppSidebar() {

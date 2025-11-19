@@ -45,12 +45,17 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useTheme } from "next-themes";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function layout({ children }) {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
   const { setTheme } = useTheme();
+  const [checked, setChecked] = useState(false);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const apiEndpoint = process.env.NEXT_PUBLIC_API_ENDPOINT_TC;
 
   useEffect(() => {
@@ -105,6 +110,31 @@ export default function layout({ children }) {
     }
   };
 
+  const handleRequest = async () => {
+    if (title === "" || description === "") {
+      toast("Please fill the title and description.");
+      return;
+    }
+    try {
+      const token = localStorage.getItem("water-firm");
+
+      const response = await axios.post(
+        `${apiEndpoint}/api/v1/tc/feature`,
+        { contact: checked, description: description, title: title },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-App-Id": 2,
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      toast.success("Request Sent Successfully!...");
+    } catch (err) {
+      toast.error("Failed To Send Request");
+    }
+  };
+
   return (
     <div className="w-full h-full">
       <div className="flex w-full h-full">
@@ -119,7 +149,7 @@ export default function layout({ children }) {
               {/* {verification} */}
               <DropdownMenu>
                 <DropdownMenuTrigger className="bg-amber-500 hover:bg-amber-600 rounded-3xl px-4 py-1 text-white hover:text-white">
-                  Verification
+                  Verification Pending
                 </DropdownMenuTrigger>
 
                 <DropdownMenuContent className="border-gray-200 w-100 mt-4 mr-40">
@@ -167,7 +197,7 @@ export default function layout({ children }) {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="icon">
-                    <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+                    <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 border-none transition-all dark:scale-0 dark:-rotate-90" />
                     <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
                     <span className="sr-only">Toggle theme</span>
                   </Button>
@@ -279,6 +309,72 @@ export default function layout({ children }) {
             </div>
 
             {children}
+
+            {/* {footer} */}
+            <div className="mt-10 mb-5 flex justify-between">
+              <p>© 2025, Made with ❤️ by thewaterfirm®</p>
+              <div>
+                {" "}
+                <Dialog>
+                  <form>
+                    <DialogTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="bg-cyan-500 text-white rounded-2xl hover:bg-cyan-600 hover:text-white"
+                      >
+                        Request a Feature
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[525px]">
+                      <DialogHeader>
+                        <DialogTitle>Request a Feature</DialogTitle>
+                      </DialogHeader>
+                      <div className="grid gap-4">
+                        <div className="grid gap-3">
+                          <Input
+                            placeholder="What feature do you want us add ?"
+                            value={title}
+                            onChange={(e) => setTitle(e.target.value)}
+                          />
+                        </div>
+                        <div className="grid gap-3">
+                          <Textarea
+                            placeholder="Could you explain it in more detail ?"
+                            value={description}
+                            onChange={(e) => setDescription(e.target.value)}
+                          />
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Checkbox
+                            id="terms"
+                            checked={checked}
+                            onCheckedChange={setChecked}
+                          />
+                          <Label htmlFor="terms">
+                            Could we reach out to you if required to discuss
+                            further ?
+                          </Label>
+                        </div>
+                      </div>
+                      <DialogFooter>
+                        <DialogClose asChild>
+                          <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        {/* {title === ""|| description === "" ? "" : "" } */}
+                        <Button
+                          type="submit"
+                          onClick={() => handleRequest()}
+                          disabled={title === "" || description === ""}
+                          className="bg-cyan-500 hover:bg-cyan-600 "
+                        >
+                          Request
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </form>
+                </Dialog>
+              </div>
+            </div>
           </div>{" "}
         </SidebarProvider>
       </div>

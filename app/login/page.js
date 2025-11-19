@@ -17,8 +17,6 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const apiEndpoint = process.env.NEXT_PUBLIC_API_ENDPOINT;
 
-  // console.log(otp, "dsfa");
-
   const handleLogin = async () => {
     setLoading(true);
     if (!emailOrMobile || !password) {
