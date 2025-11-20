@@ -145,7 +145,7 @@ export default function layout({ children }) {
           <SidebarTrigger />
           <div className="w-full lg:w-[78%] mt-5 mx-auto">
             {/* {Header} */}
-            <div className="border border-gray-200 rounded-md mb-5 w-full py-3 px-4 flex gap-1 justify-end sticky z-50 top-5 bg-white/50">
+            <div className="border max-w-7xl mx-auto border-gray-200 rounded-md mb-5 w-full py-3 px-4 flex gap-1 justify-end sticky z-50 top-5 bg-white">
               {/* {verification} */}
               <DropdownMenu>
                 <DropdownMenuTrigger className="bg-amber-500 hover:bg-amber-600 rounded-3xl px-4 py-1 text-white hover:text-white">

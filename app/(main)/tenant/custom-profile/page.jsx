@@ -20,7 +20,6 @@ import {
   SelectContent,
   SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -150,18 +149,16 @@ const page = () => {
     },
   };
 
-  const monthStart =
-    monthData?.events?.map((item) => ({
-      start: item.start.slice(5, 7),
-      end: item.end,
-      value: Number(item.title),
-    })) || [];
+  const monthStart = monthData?.events?.map((item) => ({
+    start: item.start,
+    end: item.end,
+    value: Number(item.title),
+  }));
 
-  const yearStart =
-    yearData?.events?.map((item) => ({
-      start: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-      value: Number(item.title),
-    })) || [];
+  const yearStart = yearData?.events?.map((item) => ({
+    start: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+    value: Number(item.title),
+  }));
 
   const monthForYear = [
     "Jan",
@@ -267,13 +264,7 @@ const page = () => {
               <ChartContainer config={chartConfig} className=" w-full">
                 <p className="text-lg font-bold p-3">BarChart</p>
                 <BarChart accessibilityLayer data={monthStart}>
-                  <XAxis
-                    dataKey="start"
-                    tickFormatter={(date) =>
-                      new Date(date).toLocaleString("en", { month: "short" })
-                    }
-                    stroke="#6b7280"
-                  />
+                  <XAxis dataKey="start" stroke="#6b7280" />
                   <Bar
                     dataKey="value"
                     fill="var(--color-desktop)"

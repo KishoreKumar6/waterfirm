@@ -28,6 +28,7 @@ const tenantHome = () => {
   const [year, setYear] = useState(null);
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState(undefined);
+  const [one, setOne] = useState(null);
   const [formattedDate, setFormattedDate] = useState("10/2025");
   const apiEndpoint = process.env.NEXT_PUBLIC_API_ENDPOINT;
   const apiEndpointTC = process.env.NEXT_PUBLIC_API_ENDPOINT_TC;
@@ -134,61 +135,71 @@ const tenantHome = () => {
     }
   };
 
-  const monthData =
-    month?.events?.map((item) => ({
-      start: item.start,
-      end: item.end,
-      value: Number(item.title),
-    })) || [];
+  const monthData = month?.events?.map((item) => ({
+    start: item.start.slice(8, 10),
+    end: item.end,
+    value: Number(item.title),
+  }));
 
-  const yearData = React.useMemo(() => {
-    if (!year || !year.events) {
-      return [];
-    }
+  // const yearData = React.useMemo(() => {
+  //   if (!year || !year.events) {
+  //     return [];
+  //   }
 
-    const curr = year.events.CurrentYear || [];
-    const prev = year.events.PreviousYear || [];
-    const start = year.events.CurrentYear.map((item) => item.start) || [];
+  //   const curr = year.events.CurrentYear || [];
+  //   const prev = year.events.PreviousYear || [];
+  //   const start = year.events.CurrentYear.map((item) => item.start) || [];
 
-    const maxLength = Math.max(curr.length, prev.length);
-    const list = [];
+  //   const maxLength = Math.max(curr.length, prev.length);
+  //   const list = [];
 
-    for (let i = 0; i < maxLength; i++) {
-      const currItem = curr[i];
-      const prevItem = prev[i];
+  //   for (let i = 0; i < maxLength; i++) {
+  //     const currItem = curr[i];
+  //     const prevItem = prev[i];
 
-      const month = [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8",
-        "9",
-        "10",
-        "11",
-        "12",
-      ];
+  //     const month = [
+  //       "1",
+  //       "2",
+  //       "3",
+  //       "4",
+  //       "5",
+  //       "6",
+  //       "7",
+  //       "8",
+  //       "9",
+  //       "10",
+  //       "11",
+  //       "12",
+  //     ];
 
-      list.push({
-        month: month,
-        current: currItem ? Number(currItem.title) : 0,
-        previous: prevItem ? Number(prevItem.title) : 0,
-      });
-    }
+  //     list.push({
+  //       month: month,
+  //       current: currItem ? Number(currItem.title) : 0,
+  //       previous: prevItem ? Number(prevItem.title) : 0,
+  //     });
+  //   }
 
-    return list;
-  }, [year]);
+  //   return list;
+  // }, [year]);
+
+  const yearData = year?.events?.PreviousYear?.map((item) => ({
+    start: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+    value: Number(item.title),
+  }));
+
+  const monthStart = month?.events?.map((item) => {
+    const [yr, mon, day] = item.start.split("-");
+    return { mon };
+  });
+  console.log(monthStart, "mon");
 
   return (
-    <div className="w-full  mx-auto">
+    <div className="max-w-7xl mx-auto">
       {/* {Header} */}
 
       {/* {Body} */}
       <div className="w-full">
-        <div className=" py-5 gap-5 lg:flex justify-between ">
+        <div className="py-5 gap-5 lg:flex justify-between">
           {/* {left} */}
           <div className="text-center flex justify-around w-full lg:w-4/5 py-5 border rounded-md border-gray-200">
             <div>
@@ -197,21 +208,21 @@ const tenantHome = () => {
                 <div>
                   <p className="text-gray-600">Current Month</p>
                   <p className="text-lg">
-                    {data?.currentBillValue?.billValue} L
+                    {data?.currentBillValue?.billValue || "0"} L
                   </p>
                 </div>
                 <div className="border-r border-gray-300"></div>
                 <div>
                   <p className="text-gray-600">Previous Month</p>
                   <p className="text-lg">
-                    {data?.previousMonthBillValue?.billValue} L
+                    {data?.previousMonthBillValue?.billValue || "0"} L
                   </p>
                 </div>
               </div>
             </div>
             <div className="border border-gray-200"></div>
             <div className="text-center w-1/5 mt-7">
-              <p>{data?.todayAvg === null ? "0" : data?.totalAvg} L</p>
+              <p>{data?.todayAvg === null ? "0" : data?.totalAvg || "0"} L</p>
               <p>Daily Average</p>
             </div>
           </div>
@@ -232,13 +243,14 @@ const tenantHome = () => {
           </div>
         </div>
 
-        <div>
+        {/* {monthly consumption} */}
+        <div className="max-w-7xl mx-auto">
           <div className="p-4 border border-gray-200 mt-5 rounded-md">
             <div className="flex justify-between border-b border-gray-200 pb-3">
               <p className="text-lg">Monthly Consumption</p>
             </div>
 
-            <div className="w-full">
+            <div className="">
               <div className="flex justify-between mt-3">
                 <p>Nov 2025</p>
                 <div className="flex flex-col gap-3">
@@ -270,18 +282,9 @@ const tenantHome = () => {
                   </Popover>
                 </div>
               </div>
-              <ChartContainer
-                config={chartConfig}
-                className="min-h-[200px] w-full"
-              >
+              <ChartContainer config={chartConfig} className="h-[400px] w-full">
                 <LineChart accessibilityLayer data={monthData}>
-                  <XAxis
-                    dataKey="start"
-                    tickFormatter={(date) =>
-                      new Date(date).toLocaleString("en", { month: "short" })
-                    }
-                    stroke="#6b7280"
-                  />
+                  <XAxis dataKey="start" stroke="#6b7280" />
                   <Line
                     dataKey="value"
                     fill="var(--color-desktop)"
@@ -291,7 +294,7 @@ const tenantHome = () => {
                 </LineChart>
               </ChartContainer>
               <div className="flex justify-center gap-6">
-                <p>{formattedStartDate}</p>
+                <p>November - 2025</p>
                 <p>{formattedDate}</p>
               </div>
             </div>
@@ -304,29 +307,17 @@ const tenantHome = () => {
             <div className="flex justify-between border-b border-gray-200 pb-3">
               <p className="text-lg">Yearly Consumption</p>
             </div>
-            <ChartContainer
-              config={chartConfig}
-              className="min-h-[200px] w-full"
-            >
+            <ChartContainer config={chartConfig} className="h-[400px] w-full">
               <LineChart accessibilityLayer data={yearData}>
                 <XAxis
-                  dataKey="month"
-                  tickFormatter={(value) => {
-                    const date = new Date(2024, Number(value) - 1);
-                    return date.toLocaleString("en-US", { month: "short" });
-                  }}
+                  dataKey="start"
+                  tickFormatter={(date) =>
+                    new Date(date).toLocaleString("en", { month: "short" })
+                  }
                   stroke="#6b7280"
                 />
-                <Line
-                  dataKey="current"
-                  fill="var(--color-desktop)"
-                  radius={4}
-                />
-                <Line
-                  dataKey="previous"
-                  fill="var(--color-mobile)"
-                  radius={4}
-                />
+                <Line dataKey="value" fill="var(--color-desktop)" radius={4} />
+
                 <ChartTooltip content={<ChartTooltipContent />} />
               </LineChart>
             </ChartContainer>

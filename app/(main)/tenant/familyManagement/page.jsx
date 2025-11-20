@@ -6,6 +6,17 @@ import { toast } from "sonner";
 import axios from "axios";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { MoreHorizontalIcon } from "lucide-react";
 import {
   DropdownMenu,
@@ -51,36 +62,44 @@ const familyCenter = () => {
 
   const apiEndpointTC = process.env.NEXT_PUBLIC_API_ENDPOINT_TC;
 
+  const fetchData = async () => {
+    try {
+      const token = localStorage.getItem("water-firm");
+
+      const response = await axios.get(
+        `${apiEndpointTC}/api/v1/acc/tanent?page=1&size=${size}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-App-Id": 2,
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      setData(response.data);
+    } catch (err) {
+      toast.error("Failed to fetch data");
+    }
+  };
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const token = localStorage.getItem("water-firm");
-
-        const response = await axios.get(
-          `${apiEndpointTC}/api/v1/acc/tanent?page=1&size=${size}`,
-          {
-            headers: {
-              "Content-Type": "application/json",
-              "X-App-Id": 2,
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-        setData(response.data);
-      } catch (err) {
-        toast.error("Failed to fetch data");
-      }
-    };
-
     fetchData();
   }, [size]);
 
   const handleAddProfile = async () => {
+    if (
+      formData.firstName === "" ||
+      formData.lastName === "" ||
+      formData.email === "" ||
+      formData.contact === ""
+    ) {
+      toast.error("Fill all the field");
+      return;
+    }
     try {
       const token = localStorage.getItem("water-firm");
 
       const response = await axios.post(
-        `${apiEndpointTC}/api/v1/acc/tenant`,
+        `${apiEndpointTC}/api/v1/acc/tanent`,
         {
           firstName: formData.firstName,
           lastName: formData.lastName,
@@ -95,8 +114,52 @@ const familyCenter = () => {
           },
         }
       );
+      fetchData();
+      toast.success("Added Profile Successfully!...");
     } catch (err) {
       toast.error("Failed to fetch data");
+    }
+  };
+
+  const handleDeleteProfile = async (id) => {
+    try {
+      const token = localStorage.getItem("water-firm");
+
+      const response = await axios.delete(
+        `${apiEndpointTC}/api/v1/acc/tanent?userId=${id}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-App-Id": 2,
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      fetchData();
+      toast.success("Profile Deleted Successfully!...");
+    } catch (err) {
+      toast.error("Failed to delete data");
+    }
+  };
+
+  const handleResetProfile = async (id) => {
+    try {
+      const token = localStorage.getItem("water-firm");
+
+      const response = await axios.delete(
+        `${apiEndpointTC}/api/v1/acc/consumer/reset?userId=${id}&role=2&flag=0`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-App-Id": 2,
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      fetchData();
+      toast.success("Profile Reset Successfully!...");
+    } catch (err) {
+      toast.error("Failed to Reset data");
     }
   };
 
@@ -200,7 +263,39 @@ const familyCenter = () => {
                           <DropdownMenuItem>Copy</DropdownMenuItem>
                           <DropdownMenuItem>Deactivate</DropdownMenuItem>
                           <DropdownMenuItem>Reset</DropdownMenuItem>
-                          <DropdownMenuItem>Delete</DropdownMenuItem>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button
+                                variant="outline"
+                                className={"border-none"}
+                              >
+                                Delete
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>
+                                  Are you absolutely sure?
+                                </AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  This action cannot be undone. This will
+                                  permanently delete your account and remove
+                                  your data from our servers.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={() => handleDeleteProfile(item.id)}
+                                  className={
+                                    "bg-red-500 hover:bg-red-600 text-white"
+                                  }
+                                >
+                                  Delete
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
                         </DropdownMenuGroup>
                       </DropdownMenuContent>
                     </DropdownMenu>

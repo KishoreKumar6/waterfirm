@@ -15,6 +15,7 @@ import {
   ChartTooltipContent,
   ChartTooltip,
 } from "@/components/ui/chart";
+import CustomCalender from "@/components/CustomCalender";
 
 const page = () => {
   const [date, setDate] = useState(new Date());
@@ -22,6 +23,8 @@ const page = () => {
   const [yearData, setYear] = useState(null);
   const [open, setOpen] = useState(false);
   const [formattedDate, setFormattedDate] = useState("10/2025");
+  const [formattedDateYear, setFormattedDateYear] = useState("2025");
+  const [showCustomTab, setShowCustomTab] = useState(false);
   const apiEndpointTC = process.env.NEXT_PUBLIC_API_ENDPOINT_TC;
 
   const monthFormat = date?.toLocaleDateString("en-US", {
@@ -33,6 +36,7 @@ const page = () => {
 
   console.log(yearFormat, "fordate");
 
+  // {monthly}
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -57,6 +61,7 @@ const page = () => {
     fetchData();
   }, [monthFormat, yearFormat]);
 
+  // {yearly}
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -84,11 +89,17 @@ const page = () => {
   const handleSelect = (newDate) => {
     if (newDate) {
       setDate(newDate);
+
       const formatted = newDate.toLocaleDateString("en-US", {
         month: "2-digit",
         year: "numeric",
       });
+
+      const formatYear = newDate.toLocaleDateString("en-US", {
+        year: "numeric",
+      });
       setFormattedDate(formatted);
+      setFormattedDateYear(formatYear);
       setOpen(false);
     }
   };
@@ -104,18 +115,20 @@ const page = () => {
     },
   };
 
-  const monthStart =
-    monthData?.events?.map((item) => ({
-      start: item.start.slice(5, 7),
-      end: item.end,
-      value: Number(item.title),
-    })) || [];
+  const monthStart = monthData?.events?.map((item) => ({
+    // start: [
+    //   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+    //   21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
+    // ],
+    start: item.start.slice(8, 10),
+    end: item.end,
+    value: Number(item.title),
+  }));
 
-  const yearStart =
-    yearData?.events?.map((item) => ({
-      start: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-      value: Number(item.title),
-    })) || [];
+  const yearStart = yearData?.events?.map((item) => ({
+    start: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+    value: Number(item.title),
+  }));
 
   const monthForYear = [
     "Jan",
@@ -132,25 +145,37 @@ const page = () => {
     "Dec",
   ];
 
-  const startDate = monthData?.events?.map((item) => item.start);
-  console.log(startDate, "startDate");
+  // const itemTitle = monthData?.events?.map((item) => item.title);
+  // console.log(itemTitle, "title");
+
+  const eventsByDate = monthData?.events?.reduce((acc, item) => {
+    const dayNumber = new Date(item.start).getDate();
+    acc[dayNumber] = item.title;
+    return acc;
+  }, {});
+  console.log(eventsByDate, "eventday");
 
   return (
-    <div className="w-full">
-      <Tabs defaultValue="month" className="w-full">
-        <TabsList>
-          <TabsTrigger value="month">Month</TabsTrigger>
+    <div className="w-full max-w-7xl min-h-screen mx-auto border border-gray-200 p-10 rounded-md">
+      <Tabs defaultValue="month" className="w-full relative">
+        <TabsList className="">
+          <div onClick={() => setShowCustomTab(false)}>
+            <TabsTrigger value="month">Month</TabsTrigger>
+          </div>
           <TabsTrigger value="year">Year</TabsTrigger>
         </TabsList>
 
         {/* {month} */}
         <TabsContent value="month">
-          <Tabs defaultValue="calendar" className="w-full">
-            <TabsList>
-              <TabsTrigger value="calendar">Calendar</TabsTrigger>
-              <TabsTrigger value="barchart">BarChart</TabsTrigger>
-              <TabsTrigger value="lineChart">LineChart</TabsTrigger>
-            </TabsList>
+          <Tabs defaultValue="calendar" className="w-full relative">
+            {!showCustomTab && (
+              <TabsList className="absolute top-0 right-22">
+                <TabsTrigger value="calendar">Calendar</TabsTrigger>
+                <TabsTrigger value="barchart">BarChart</TabsTrigger>
+                <TabsTrigger value="lineChart">LineChart</TabsTrigger>
+              </TabsList>
+            )}
+
             <Popover open={open} onOpenChange={setOpen}>
               <PopoverTrigger asChild>
                 <Button
@@ -174,41 +199,55 @@ const page = () => {
                 />
               </PopoverContent>
             </Popover>
+
             {/* {calendar} */}
-            <TabsContent value="calendar">
+            {/* <TabsContent value="calendar">
+              <Button
+                onClick={() => setShowCustomTab(true)}
+                className="absolute top-0 right-0 z-50 bg-gray-200 text-black hover:bg-gray-300"
+              >
+                Custom
+              </Button>
               <div className="relative">
                 <Calendar
                   mode="single"
                   selected={date}
                   onSelect={setDate}
-                  className="rounded-lg border w-[900px] border-gray-300"
+                  className="rounded-lg border w-full mx-auto border-gray-300"
                   buttonVariant="ghost"
+                  // itemTitle={itemTitle}
+                  itemTitle={eventsByDate}
                 />
-                <div className="absolute justify-between w-[900px] grid grid-cols-7 mt-5 bottom-0 px-10 ">
-                  {monthData?.events?.map((item, i) => (
-                    <div
-                      key={i}
-                      className="border border-gray-300 px-3 py-1 w-22 text-center mt-27 gap-5 bg-cyan-500 text-white rounded-md"
-                    >
-                      <p>{item.title} L</p>
-                    </div>
-                  ))}
-                </div>
               </div>
-            </TabsContent>
+            </TabsContent> */}
+            {!showCustomTab && (
+              <TabsContent value="calendar">
+                <Button
+                  onClick={() => setShowCustomTab(true)}
+                  className="absolute top-0 right-0 bg-gray-200 text-black hover:bg-gray-300"
+                >
+                  Custom
+                </Button>
+                <Calendar
+                  mode="single"
+                  selected={date}
+                  onSelect={setDate}
+                  className="rounded-lg border w-full mx-auto border-gray-300"
+                  buttonVariant="ghost"
+                  itemTitle={eventsByDate}
+                />
+              </TabsContent>
+            )}
             {/* {barchart} */}
-            <TabsContent
-              value="barchart"
-              className="w-full border border-gray-300"
-            >
+            <TabsContent value="barchart" className="w-full h-[400px]">
               <ChartContainer config={chartConfig} className=" w-full">
                 <p className="text-lg font-bold p-3">BarChart</p>
                 <BarChart accessibilityLayer data={monthStart}>
                   <XAxis
                     dataKey="start"
-                    tickFormatter={(date) =>
-                      new Date(date).toLocaleString("en", { month: "short" })
-                    }
+                    // tickFormatter={(date) =>
+                    //   new Date(date).toLocaleString("en", { month: "short" })
+                    // }
                     stroke="#6b7280"
                   />
                   <Bar
@@ -223,23 +262,14 @@ const page = () => {
             </TabsContent>
 
             {/* {linechart} */}
-            <TabsContent
-              value="lineChart"
-              className="w-full border border-gray-300"
-            >
+            <TabsContent value="lineChart" className="w-full">
               <ChartContainer
                 config={chartConfig}
                 className="min-h-[500px] w-full"
               >
                 <p className="text-lg font-bold p-3">LineChart</p>
                 <LineChart accessibilityLayer data={monthStart}>
-                  <XAxis
-                    dataKey="start"
-                    tickFormatter={(date) =>
-                      new Date(date).toLocaleString("en", { month: "short" })
-                    }
-                    stroke="#6b7280"
-                  />
+                  <XAxis dataKey="start" stroke="#6b7280" />
                   <Line
                     dataKey="value"
                     fill="var(--color-desktop)"
@@ -249,6 +279,12 @@ const page = () => {
                 </LineChart>
               </ChartContainer>
             </TabsContent>
+
+            {showCustomTab && (
+              <TabsList className={"bg-white text-black w-full"}>
+                <CustomCalender />
+              </TabsList>
+            )}
           </Tabs>
         </TabsContent>
 
@@ -267,7 +303,7 @@ const page = () => {
                   id="date"
                   className="w-48 justify-between font-normal"
                 >
-                  {formattedDate || "Select date"}
+                  {formattedDateYear || "Select date"}
                   {/* <ChevronDownIcon /> */}
                 </Button>
               </PopoverTrigger>
@@ -308,10 +344,7 @@ const page = () => {
             </TabsContent>
 
             {/* {BarChart} */}
-            <TabsContent
-              value="barChart"
-              className="w-full border border-gray-300"
-            >
+            <TabsContent value="barChart" className="w-full">
               <ChartContainer config={chartConfig} className="w-full">
                 <p className="text-lg font-bold p-3">BarChart</p>
                 <BarChart accessibilityLayer data={yearStart}>
@@ -334,10 +367,7 @@ const page = () => {
             </TabsContent>
 
             {/* {lineChart} */}
-            <TabsContent
-              value="lineChart"
-              className="w-full border border-gray-300"
-            >
+            <TabsContent value="lineChart" className="w-full">
               <ChartContainer
                 config={chartConfig}
                 className="min-h-[500px] w-full"
