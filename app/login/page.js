@@ -6,6 +6,19 @@ import axios from "axios";
 // import { toast } from "react-toastify";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
 
 export default function Home() {
   const [emailOrMobile, setEmailOrMobile] = useState("");
@@ -94,7 +107,7 @@ export default function Home() {
       toast.success("OTP Sent Successfully!...");
       setOtpSet(true);
     } catch (error) {
-      toast.error("Login failed. Please check your credentials.");
+      toast.error("Failed to send OTP.");
     } finally {
       setLoading(false);
     }
@@ -191,10 +204,10 @@ export default function Home() {
                     OTP.
                   </p>
                   <div className="relative">
-                    <label className="text-xs font-medium text-gray-500 absolute left-3 bottom-12">
+                    <label className="text-xs font-medium text-gray-500 absolute left-3 bottom-13">
                       Email ID / Mobile No
                     </label>
-                    <input
+                    <Input
                       type="text"
                       value={emailOrMobile}
                       onChange={(e) => setEmailOrMobile(e.target.value)}
@@ -259,11 +272,11 @@ export default function Home() {
                   </p>
                   <div className="space-y-4">
                     <div className="relative">
-                      <label className="text-xs font-medium text-gray-500 absolute left-3 bottom-12">
+                      <label className="text-xs font-medium text-gray-500 absolute left-3 bottom-13">
                         Email ID / Mobile No
                       </label>
-                      <input
-                        type="text"
+                      <Input
+                        type="email"
                         value={emailOrMobile}
                         onChange={(e) => setEmailOrMobile(e.target.value)}
                         className="mt-1 w-full px-3 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
@@ -272,10 +285,10 @@ export default function Home() {
                     </div>
 
                     <div className="relative">
-                      <label className="text-xs absolute left-3 bottom-12 font-medium text-gray-500">
+                      <label className="text-xs absolute left-3 bottom-13 font-medium text-gray-500">
                         Password
                       </label>
-                      <input
+                      <Input
                         type="password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
@@ -290,12 +303,12 @@ export default function Home() {
                       Login via OTP
                     </p>
 
-                    <button
-                      className="w-full bg-[#0dcaf0] text-white py-3 rounded-md font-semibold hover:bg-cyan-500 hover:cursor-pointer transition"
+                    <Button
+                      className="w-full bg-[#0dcaf0] text-white py-6 rounded-md font-semibold hover:bg-cyan-500 hover:cursor-pointer transition"
                       onClick={handleLogin}
                     >
-                      LOGIN
-                    </button>
+                      {loading ? <Spinner /> : "LOGIN"}
+                    </Button>
                     <p className="text-center text-gray-500 text-sm hover:cursor-pointer">
                       Forget Password?
                     </p>

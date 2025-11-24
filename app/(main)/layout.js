@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/ui/sidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import axios from "axios";
 import { Badge } from "@/components/ui/badge";
@@ -47,8 +47,9 @@ import {
 import { useTheme } from "next-themes";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import Fullscreen from "@/components/fullScreen";
 
-export default function layout({ children }) {
+export default function Layout({ children }) {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
@@ -57,6 +58,7 @@ export default function layout({ children }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const apiEndpoint = process.env.NEXT_PUBLIC_API_ENDPOINT_TC;
+  const [screen, setScreen] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -145,10 +147,11 @@ export default function layout({ children }) {
           <SidebarTrigger />
           <div className="w-full lg:w-[78%] mt-5 mx-auto">
             {/* {Header} */}
-            <div className="border max-w-7xl mx-auto border-gray-200 rounded-md mb-5 w-full py-3 px-4 flex gap-1 justify-end sticky z-50 top-5 bg-white">
+
+            <div className="border max-w-7xl mx-auto border-gray-200 rounded-md mb-5 w-full py-3 px-4 flex g justify-end sticky z-60 top-5 bg-white dark:bg-[#1c1b22]">
               {/* {verification} */}
               <DropdownMenu>
-                <DropdownMenuTrigger className="bg-amber-500 hover:bg-amber-600 rounded-3xl px-4 py-1 text-white hover:text-white">
+                <DropdownMenuTrigger className="bg-amber-500 text-sm hover:bg-amber-600 rounded-full px-4 h-6 mt-2 text-white hover:text-white">
                   Verification Pending
                 </DropdownMenuTrigger>
 
@@ -159,7 +162,7 @@ export default function layout({ children }) {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem className="text-sm bg-white">
+                  <DropdownMenuItem className="text-sm bg-white  dark:bg-gray-800">
                     <ul className="list-disc pl-4 space-y-1">
                       <li>
                         Unlock the full potential of your account by verifying
@@ -181,28 +184,21 @@ export default function layout({ children }) {
                   </div>
                 </DropdownMenuContent>
               </DropdownMenu>
-              {/* <Badge
-                variant="default | outline | secondary | destructive"
-                className="bg-[#ff9f43] h-8 mt-1 text-white text-sm px-4"
-              >
-                Verification Pending
-                <CircleQuestionMark />
-              </Badge> */}
-              <div className="hover:bg-gray-100 hover:cursor-pointer px-2 rounded-full">
-                <div className="border hover:bg-gray-100 h-fit mt-2 px-1 py-1 rounded-lg flex items-center">
-                  <Maximize2 size={17} />
-                </div>
-              </div>
+              <Fullscreen />
               {/* {darkMode} */}{" "}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="icon">
-                    <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 border-none transition-all dark:scale-0 dark:-rotate-90" />
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className={"border-none shadow-none rounded-full"}
+                  >
+                    <Sun className="h-[1.2rem] w-[2.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
                     <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
                     <span className="sr-only">Toggle theme</span>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className={"z-100"}>
                   <DropdownMenuItem onClick={() => setTheme("light")}>
                     Light
                   </DropdownMenuItem>
@@ -217,8 +213,11 @@ export default function layout({ children }) {
               {/* {Notification} */}
               <DropdownMenu>
                 <DropdownMenuTrigger className="">
-                  <div className=" h-fit hover:bg-gray-100 hover:cursor-pointer px-2 py-2 rounded-full text-gray-500 flex items-center">
-                    <Bell className="text-gray-500" />
+                  <div className=" h-fit hover:bg-gray-100 dark:hover:bg-gray-800 hover:cursor-pointer mr-2 px-2 py-2 rounded-full text-gray-500 flex items-center">
+                    <Bell
+                      className="text-gray-700 dark:text-gray-300 "
+                      size={19}
+                    />
                   </div>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="border-gray-200 w-100 mt-4 mr-40">
@@ -260,7 +259,7 @@ export default function layout({ children }) {
                         className="flex justify-center mt-2 mb-2"
                         onClick={() => router.push("/notifications")}
                       >
-                        <Button>ViIEW ALL</Button>
+                        <Button>VIEW ALL</Button>
                       </div>
                     </div>
                   </DropdownMenuItem>

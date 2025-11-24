@@ -21,7 +21,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-const tenantHome = () => {
+const TenantHome = () => {
   const router = useRouter();
   const [data, setData] = useState(null);
   const [month, setMonth] = useState(null);
@@ -135,63 +135,60 @@ const tenantHome = () => {
     }
   };
 
-  const monthData = month?.events?.map((item) => ({
-    start: item.start.slice(8, 10),
-    end: item.end,
-    value: Number(item.title),
-  }));
+  // const monthData = month?.events?.map((item) => ({
+  //   start: item.start.slice(8, 10),
+  //   end: item.end,
+  //   value: Number(item.title),
+  // }));
 
-  // const yearData = React.useMemo(() => {
-  //   if (!year || !year.events) {
-  //     return [];
-  //   }
-
-  //   const curr = year.events.CurrentYear || [];
-  //   const prev = year.events.PreviousYear || [];
-  //   const start = year.events.CurrentYear.map((item) => item.start) || [];
-
-  //   const maxLength = Math.max(curr.length, prev.length);
-  //   const list = [];
-
-  //   for (let i = 0; i < maxLength; i++) {
-  //     const currItem = curr[i];
-  //     const prevItem = prev[i];
-
-  //     const month = [
-  //       "1",
-  //       "2",
-  //       "3",
-  //       "4",
-  //       "5",
-  //       "6",
-  //       "7",
-  //       "8",
-  //       "9",
-  //       "10",
-  //       "11",
-  //       "12",
-  //     ];
-
-  //     list.push({
-  //       month: month,
-  //       current: currItem ? Number(currItem.title) : 0,
-  //       previous: prevItem ? Number(prevItem.title) : 0,
-  //     });
-  //   }
-
-  //   return list;
-  // }, [year]);
+  const days = Array.from({ length: 31 }, (_, i) => i + 1);
+  console.log(days, "days");
+  const monthData = days.map((day) => {
+    const event = month?.events?.find(
+      (item) => Number(item.start.slice(8, 10)) === day
+    );
+    return {
+      start: day,
+      end: event?.end,
+      value: Number(event?.title),
+    };
+  });
 
   const yearData = year?.events?.PreviousYear?.map((item) => ({
     start: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
     value: Number(item.title),
   }));
 
-  const monthStart = month?.events?.map((item) => {
-    const [yr, mon, day] = item.start.split("-");
-    return { mon };
-  });
-  console.log(monthStart, "mon");
+  const handleMonChange = (newMonth) => {
+    if (!newMonth) return;
+
+    const startDate = newMonth.toLocaleDateString("en-US", {
+      month: "2-digit",
+      year: "numeric",
+    });
+    const endDate = formattedDate;
+    fetch(
+      `${apiEndpointTC}/api/v1/tc/tenant/twoMonths?startDate=${startDate}&endDate=${endDate}`,
+      {
+        method: "GET",
+        headers: {
+          "X-App-Id": 2,
+          Authorization: `Bearer ${localStorage.getItem("water-firm")}`,
+        },
+      }
+    )
+      .then((res) => {
+        if (!res.ok) throw new Error("Network response was not ok");
+        return res.json();
+      })
+      .then((data) => {
+        console.log("API response:", data);
+        setMonth(data);
+      })
+      .catch((err) => {
+        console.error("Fetch error:", err);
+      });
+  };
 
   return (
     <div className="max-w-7xl mx-auto">
@@ -223,7 +220,7 @@ const tenantHome = () => {
             <div className="border border-gray-200"></div>
             <div className="text-center w-1/5 mt-7">
               <p>{data?.todayAvg === null ? "0" : data?.totalAvg || "0"} L</p>
-              <p>Daily Average</p>
+              <p className="text-gray-500 text-sm">Daily Average</p>
             </div>
           </div>
           {/* <div className="border border-gray-200"></div> */}
@@ -277,6 +274,14 @@ const tenantHome = () => {
                         selected={date}
                         captionLayout="dropdown"
                         onSelect={handleSelect}
+                        onMonthChange={(m) => {
+                          handleMonChange(m);
+                        }}
+                        classNames={{
+                          table: "hidden",
+                          weekdays: "hidden",
+                          week: "hidden",
+                        }}
                       />
                     </PopoverContent>
                   </Popover>
@@ -328,4 +333,4 @@ const tenantHome = () => {
   );
 };
 
-export default tenantHome;
+export default TenantHome;

@@ -71,18 +71,19 @@ const CustomProfile = () => {
     setStartSlice(startSlice + 10);
     setEndSlice(endSlice + 10);
   };
-
   const handleClearButton = () => {
     setMonth(null);
     setClearButton(false);
   };
 
   console.log(startDate, "startdate");
+  console.log(endSlice, "slice");
+
   // ${startDate && endDate ? "mt-150" : "mt-40"}
 
   return (
-    <div className={`w-full absolute top-20`}>
-      <div className="flex justify-center gap-4">
+    <div className={`w-full absolute top-15`}>
+      <div className="flex justify-center max-w-xl mx-auto gap-4">
         <Input
           type="date"
           placeholder="date"
@@ -115,10 +116,12 @@ const CustomProfile = () => {
         )}
       </div>
 
-      <Table className={"mt-10"}>
+      <Table className={"mt-2"}>
         <TableHeader className={"border-b border-gray-300"}>
-          <TableRow className={"border-b border-gray-300 bg-gray-50"}>
-            <TableHead className={"py-3"}>Date</TableHead>
+          <TableRow
+            className={"border-b border-gray-300 bg-gray-50 dark:bg-black/50"}
+          >
+            <TableHead className={"py-0"}>Date</TableHead>
             <TableHead>Consumption</TableHead>
           </TableRow>
         </TableHeader>
@@ -126,17 +129,27 @@ const CustomProfile = () => {
         {customData ? (
           <TableBody className={"border-gray-300"}>
             {customData?.events?.slice(startSlice, endSlice).map((item, i) => (
-              <TableRow className={"border-b border-gray-300"}>
-                <TableCell className="font-medium py-3">{item.start}</TableCell>
-                <TableCell className="font-medium">{item.title}</TableCell>
+              <TableRow className={"border-b border-gray-300"} key={i}>
+                <TableCell className="font-medium py-0 dark:text-white">
+                  {item.start}
+                </TableCell>
+                <TableCell className="font-medium dark:text-white">
+                  {item.title}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
         ) : (
-          <div className="text-center py-5">No rows</div>
+          <TableBody>
+            <TableRow>
+              <TableCell className={"text-center py-5 text-gray-500"}>
+                No rows
+              </TableCell>
+            </TableRow>
+          </TableBody>
         )}
 
-        <TableFooter>
+        <TableFooter className={"bg-white dark:bg-black/50 dark:text-white"}>
           <TableRow className={"border-t border-gray-300"}>
             <TableCell colSpan={2} className={"flex justify-end"}>
               <Pagination>

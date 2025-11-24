@@ -23,7 +23,7 @@ import {
 import { Label } from "@/components/ui/label";
 
 const Profile = () => {
-  const [isEditing, setIsEditing] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [data, setData] = useState(null);
@@ -69,7 +69,7 @@ const Profile = () => {
   }, []);
 
   const handleCancelEdit = () => {
-    setIsEditing(false);
+    setEditing(false);
     setFormData({
       username: data.name,
       firstName: data.firstName,
@@ -106,7 +106,7 @@ const Profile = () => {
       fetchData();
       // toast.success("Profile updated successfully!");
       toast.success("Profile updated successfully!");
-      setIsEditing(false);
+      setEditing(false);
     } catch (error) {
       toast.error("Failed to update profile!");
     }
@@ -163,7 +163,7 @@ const Profile = () => {
       );
       fetchData();
       toast.success("Verified Successfully!...");
-      setIsEditing(false);
+      setEditing(false);
     } catch (error) {
       toast.error("Failed to Verify!");
     }
@@ -175,8 +175,8 @@ const Profile = () => {
         <div className="border border-gray-200 rounded-md w-full py-4">
           <div className=" flex justify-between p-4">
             <h1 className="text-2xl">Personal Details</h1>
-            {!isEditing ? (
-              <Button variant={"ghost"} onClick={() => setIsEditing(true)}>
+            {!editing ? (
+              <Button variant={"ghost"} onClick={() => setEditing(true)}>
                 Edit
               </Button>
             ) : (
@@ -191,7 +191,7 @@ const Profile = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:grid-cols-3 p-4 border-t border-gray-200">
             <div>
               <p className="text-gray-500">Username</p>
-              {isEditing ? (
+              {editing ? (
                 <Input
                   name="username"
                   value={formData?.username}
@@ -203,7 +203,7 @@ const Profile = () => {
             </div>
             <div>
               <p className="text-gray-500">First Name</p>
-              {isEditing ? (
+              {editing ? (
                 <Input
                   name="firstName"
                   value={formData?.firstName}
@@ -215,7 +215,7 @@ const Profile = () => {
             </div>
             <div>
               <p className="text-gray-500">Last Name</p>
-              {isEditing ? (
+              {editing ? (
                 <Input
                   name="lastName"
                   value={formData.lastName}
@@ -227,7 +227,7 @@ const Profile = () => {
             </div>
             <div>
               <p className="text-gray-500">Family Size</p>
-              {isEditing ? (
+              {editing ? (
                 <Input
                   name="familySize"
                   value={formData.familySize}
@@ -258,7 +258,7 @@ const Profile = () => {
                   ""
                 )}
               </div>
-              {isEditing ? (
+              {editing ? (
                 <Input
                   name="phoneNo"
                   value={formData.phoneNo}
@@ -287,7 +287,7 @@ const Profile = () => {
                             </Button>
                           )}
                         </DialogTrigger>
-                        <DialogContent className="sm:max-w-[425px]">
+                        <DialogContent className="sm:max-w-[425px] z-100">
                           <DialogHeader>
                             <DialogTitle>Verify Your Mobile Number</DialogTitle>
                           </DialogHeader>
@@ -382,7 +382,7 @@ const Profile = () => {
                   ""
                 )}
               </div>
-              {isEditing ? (
+              {editing ? (
                 <Input
                   name="email"
                   value={formData?.email}
@@ -398,9 +398,12 @@ const Profile = () => {
                       <form>
                         <DialogTrigger asChild>
                           {data?.emailVerified ? (
-                            <div className="flex gap-3">
-                              <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjMDBmZjA4IiBkPSJtMjMgMTJsLTIuNDQtMi43OGwuMzQtMy42OGwtMy42MS0uODJsLTEuODktMy4xOEwxMiAzTDguNiAxLjU0TDYuNzEgNC43MmwtMy42MS44MWwuMzQgMy42OEwxIDEybDIuNDQgMi43OGwtLjM0IDMuNjlsMy42MS44MmwxLjg5IDMuMThMMTIgMjFsMy40IDEuNDZsMS44OS0zLjE4bDMuNjEtLjgybC0uMzQtMy42OHptLTEzIDVsLTQtNGwxLjQxLTEuNDFMMTAgMTQuMTdsNi41OS02LjU5TDE4IDl6Ii8+PC9zdmc+" />
-                              <p>Verified</p>
+                            <div className="flex gap-3 mt-1">
+                              <img
+                                src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjMDBmZjA4IiBkPSJtMjMgMTJsLTIuNDQtMi43OGwuMzQtMy42OGwtMy42MS0uODJsLTEuODktMy4xOEwxMiAzTDguNiAxLjU0TDYuNzEgNC43MmwtMy42MS44MWwuMzQgMy42OEwxIDEybDIuNDQgMi43OGwtLjM0IDMuNjlsMy42MS44MmwxLjg5IDMuMThMMTIgMjFsMy40IDEuNDZsMS44OS0zLjE4bDMuNjEtLjgybC0uMzQtMy42OHptLTEzIDVsLTQtNGwxLjQxLTEuNDFMMTAgMTQuMTdsNi41OS02LjU5TDE4IDl6Ii8+PC9zdmc+"
+                                className="w-4"
+                              />
+                              <p className="text-xs">Verified</p>
                             </div>
                           ) : (
                             <Button

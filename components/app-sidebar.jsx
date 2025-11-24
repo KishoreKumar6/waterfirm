@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 
 import {
   Sidebar,
@@ -39,7 +40,7 @@ export function AppSidebar() {
 
   return (
     <Sidebar className="border-gray-300">
-      <SidebarContent className="bg-white/50">
+      <SidebarContent className="bg-white dark:bg-[#1c1b22]">
         <SidebarGroup>
           <SidebarGroupLabel>
             <div className="flex gap-3 items-center mt-3">
@@ -64,15 +65,15 @@ export function AppSidebar() {
                     <SidebarMenuButton
                       className={`px-6 h-10 mt-1 text-[17px] ${
                         isActive
-                          ? "bg-gradient-to-r from-cyan-500 to-[#4cddef] hover:bg-[#4cddef] shadow-lg hover:text-white text-white"
-                          : "text-gray-500 hover:bg-gray-100"
+                          ? "bg-gradient-to-r from-cyan-500 to-[#4cddef] hover:bg-[#4cddef] shadow-lg hover:text-white text-white "
+                          : "text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
                       }`}
                       asChild
                     >
-                      <a href={item.url}>
+                      <Link href={item.url}>
                         <item.icon />
                         <span>{item.title}</span>
-                      </a>
+                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 );

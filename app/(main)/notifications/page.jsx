@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import axios from "axios";
 import { toast } from "sonner";
 
-const userNotification = () => {
+const UserNotification = () => {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -60,7 +60,9 @@ const userNotification = () => {
                   hour12: true,
                 })}
               </p>
-              <p className="bg-gray-200 rounded-md p-2">{item.description}</p>
+              <p className="bg-gray-200 dark:bg-gray-800 rounded-md p-2">
+                {item.description}
+              </p>
             </div>
           ))}
         </div>
@@ -78,4 +80,4 @@ const userNotification = () => {
   );
 };
 
-export default userNotification;
+export default UserNotification;

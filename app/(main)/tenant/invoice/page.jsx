@@ -61,9 +61,9 @@ const MyBill = () => {
   };
 
   return (
-    <div>
+    <div className="min-h-[76%]">
       <Table>
-        <TableHeader className="border-b border-gray-300 bg-gray-100">
+        <TableHeader className="border-b border-gray-300 bg-gray-100 dark:bg-[#1c1b22]">
           <TableRow className="border-b border-gray-300">
             <TableHead className="w-[300px] py-5">ID</TableHead>
             <TableHead>Amount</TableHead>
@@ -87,7 +87,7 @@ const MyBill = () => {
                 })}
               </TableCell>
               <TableCell className="font-medium flex justify-center ">
-                <div className="px-2 py-2 hover:cursor-pointer hover:bg-gray-200 rounded-full">
+                <div className="px-2 py-2 hover:cursor-pointer hover:bg-gray-200 dark:hover:bg-[#1c1b22] rounded-full">
                   <DropdownMenu modal={false}>
                     <DropdownMenuTrigger asChild>
                       <Button
@@ -192,7 +192,7 @@ const MyBill = () => {
           ))}
         </TableBody>
         <TableFooter>
-          <TableRow className="bg-white">
+          <TableRow className="bg-white dark:bg-[#1c1b22]">
             <TableCell colSpan={5} className="text-right py-3">
               <div className="inline-flex items-center gap-2">
                 <p>Rows per page:</p>
