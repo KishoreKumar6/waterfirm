@@ -270,13 +270,13 @@ const FamilyCenter = () => {
         <Label
           htmlFor="terms"
           className={
-            "bg-cyan-100 dark:bg-[#1a3952] font-bold text-cyan-500 rounded-md py-5 px-4"
+            "bg-cyan-100 dark:bg-[#1a3952] font-bold text-cyan-500 rounded-md py-5 px-4  max-w-7xl mx-auto"
           }
         >
           In this section, you can add family members, view their information,
           reset passwords and manage their accounts.
         </Label>
-        <div className="flex justify-between mt-5">
+        <div className="flex justify-between mt-5  max-w-7xl mx-auto">
           <p>Family Center</p>
           <Sheet>
             <SheetTrigger asChild>
@@ -347,14 +347,14 @@ const FamilyCenter = () => {
           </Sheet>
         </div>
         {/* {cards} */}
-        <div className="grid grid-cols-3 gap-5 mt-5">
+        <div className="grid grid-cols-3 gap-5 mt-5  max-w-7xl mx-auto">
           {tenantData?.data?.map((item, i) => (
             <Card key={i} className={"w-full border border-gray-200"}>
               <CardHeader>
                 <div className="text-right">
                   {item.primary ? (
                     <Badge
-                      variant="secondary"
+                      variant="default"
                       className="bg-cyan-500 text-white dark:bg-cyan-600"
                     >
                       Family Admin

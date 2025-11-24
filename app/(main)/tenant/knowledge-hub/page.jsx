@@ -15,6 +15,7 @@ import {
 const KnowledgeHub = () => {
   const [activeTab, setActiveTab] = useState("USAGE & ANALYTICS");
   const [searchTerm, setSearchTerm] = useState("");
+
   const tabs = [
     "USAGE & ANALYTICS",
     "BILLING & PAYMENT",
@@ -113,8 +114,8 @@ const KnowledgeHub = () => {
   );
 
   return (
-    <div>
-      <div className="relative w-full">
+    <div className="">
+      <div className="relative w-full max-w-7xl mx-auto">
         <Image
           src="https://development.d2eau5x2ip1t36.amplifyapp.com/images/pages/header-bg.png"
           width={200}
@@ -136,7 +137,7 @@ const KnowledgeHub = () => {
         </div>
       </div>
 
-      <div className="mt-5 flex gap-10 relative">
+      <div className="mt-5 flex gap-10 relative max-w-7xl mx-auto">
         <div>
           {tabs.map((item, i) => (
             <div key={i} onClick={() => setActiveTab(item)}>
@@ -375,7 +376,7 @@ const KnowledgeHub = () => {
         )}
       </div>
 
-      <div>
+      <div className="max-w-7xl mx-auto">
         <div className="bg-gray-50 dark:bg-black/30 mt-5 text-center py-25">
           <p className="text-2xl font-bold">Still Need Help?</p>
           <p className="text-gray-500 mt-5">

@@ -61,8 +61,8 @@ const MyBill = () => {
   };
 
   return (
-    <div className="min-h-[76%]">
-      <Table>
+    <div className="">
+      <Table className={"max-w-7xl mx-auto"}>
         <TableHeader className="border-b border-gray-300 bg-gray-100 dark:bg-[#1c1b22]">
           <TableRow className="border-b border-gray-300">
             <TableHead className="w-[300px] py-5">ID</TableHead>

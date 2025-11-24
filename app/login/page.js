@@ -162,7 +162,7 @@ export default function Home() {
 
   return (
     <section>
-      <div className="flex w-full items-center">
+      <div className="flex w-full items-center px-3">
         {/* {left side} */}
         <div className="w-full hidden border min-h-screen bg-[#1c2536]  items-center lg:flex justify-center">
           <div className="px-15">
@@ -317,27 +317,29 @@ export default function Home() {
               )}
             </div>
             {/* {footer} */}
-            <div className="absolute right-0 w-full  bottom-7">
-              <div className="mt-6 text-sm text-center text-gray-700">
-                Current version: 3.3.7
-              </div>
+            <div className="">
+              <div className="absolute right-0 w-full bottom-7">
+                <div className="mt-6 text-sm text-center text-gray-700">
+                  Current version: 3.3.7
+                </div>
 
-              <div className="mt-1 max-w-3xl lg:max-w-lg  mx-auto text-sm text-center justify-center text-gray-700 flex flex-wrap space-x-2">
-                <p className="shrink-0">
-                  © 2024 Perisync Technologies Pvt Ltd - All rights reserved.
-                </p>
-                <Link href="#" className="hover:underline shrink-0">
-                  | Contact Us |
-                </Link>
-                <Link href="#" className="hover:underline">
-                  | Privacy Policy |
-                </Link>
-                <Link href="#" className="hover:underline">
-                  | Terms & Conditions |
-                </Link>
-                <Link href="#" className="hover:underline">
-                  | Refund Policy |
-                </Link>
+                <div className="mt-1 max-w-3xl lg:max-w-lg  mx-auto text-sm text-center justify-center text-gray-700 flex flex-wrap space-x-2">
+                  <p className="shrink-0">
+                    © 2024 Perisync Technologies Pvt Ltd - All rights reserved.
+                  </p>
+                  <Link href="#" className="hover:underline shrink-0">
+                    | Contact Us |
+                  </Link>
+                  <Link href="#" className="hover:underline">
+                    | Privacy Policy |
+                  </Link>
+                  <Link href="#" className="hover:underline">
+                    | Terms & Conditions |
+                  </Link>
+                  <Link href="#" className="hover:underline">
+                    | Refund Policy |
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

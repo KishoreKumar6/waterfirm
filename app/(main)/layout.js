@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Menu } from "lucide-react";
 
 import {
   CircleQuestionMark,
@@ -48,6 +49,8 @@ import { useTheme } from "next-themes";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import Fullscreen from "@/components/fullScreen";
+import { Icon } from "@iconify/react";
+import SidebarSmall from "@/components/SidebarSmall";
 
 export default function Layout({ children }) {
   const router = useRouter();
@@ -59,6 +62,7 @@ export default function Layout({ children }) {
   const [description, setDescription] = useState("");
   const apiEndpoint = process.env.NEXT_PUBLIC_API_ENDPOINT_TC;
   const [screen, setScreen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -138,179 +142,215 @@ export default function Layout({ children }) {
   };
 
   return (
-    <div className="w-full h-full">
-      <div className="flex w-full h-full">
+    <div className="min-h-screen flex flex-col px-4">
+      <div className="flex flex-1">
         <SidebarProvider>
-          <Sidebar>
+          <Sidebar className={"hidden lg:block"}>
             <AppSidebar />
           </Sidebar>
-          <SidebarTrigger />
-          <div className="w-full lg:w-[78%] mt-5 mx-auto">
+          {/* <SidebarTrigger /> */}
+          <div className="w-full mt-5 mx-auto flex flex-col">
             {/* {Header} */}
 
-            <div className="border max-w-7xl mx-auto border-gray-200 rounded-md mb-5 w-full py-3 px-4 flex g justify-end sticky z-60 top-5 bg-white dark:bg-[#1c1b22]">
-              {/* {verification} */}
-              <DropdownMenu>
-                <DropdownMenuTrigger className="bg-amber-500 text-sm hover:bg-amber-600 rounded-full px-4 h-6 mt-2 text-white hover:text-white">
-                  Verification Pending
-                </DropdownMenuTrigger>
+            <div className="border py-3 px-4 max-w-7xl mx-auto border-gray-200 rounded-md flex justify-between w-full">
+              <div
+                className="md:hidden mt-2"
+                onClick={() => setModalOpen(true)}
+              >
+                <Menu size={22} className="text-gray-600" />
+              </div>
 
-                <DropdownMenuContent className="border-gray-200 w-100 mt-4 mr-40">
-                  <DropdownMenuLabel>
-                    <div className="flex justify-between">
-                      <p>Reminder</p>
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem className="text-sm bg-white  dark:bg-gray-800">
-                    <ul className="list-disc pl-4 space-y-1">
-                      <li>
-                        Unlock the full potential of your account by verifying
-                        your email address and mobile number! Here’s what you
-                        gain.
-                      </li>
-                      <li>
-                        Flexibility in Login: Choose to sign in effortlessly
-                        with either your email ID or mobile number, saying
-                        goodbye to remembering usernames.
-                      </li>
-                    </ul>
-                  </DropdownMenuItem>
-                  <div
-                    className="flex justify-center mt-2 mb-2"
-                    onClick={() => router.push("/user-profile")}
-                  >
-                    <Button>Verify</Button>
-                  </div>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <Fullscreen />
-              {/* {darkMode} */}{" "}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className={"border-none shadow-none rounded-full"}
-                  >
-                    <Sun className="h-[1.2rem] w-[2.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-                    <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-                    <span className="sr-only">Toggle theme</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className={"z-100"}>
-                  <DropdownMenuItem onClick={() => setTheme("light")}>
-                    Light
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTheme("dark")}>
-                    Dark
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTheme("system")}>
-                    System
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              {/* {Notification} */}
-              <DropdownMenu>
-                <DropdownMenuTrigger className="">
-                  <div className=" h-fit hover:bg-gray-100 dark:hover:bg-gray-800 hover:cursor-pointer mr-2 px-2 py-2 rounded-full text-gray-500 flex items-center">
-                    <Bell
-                      className="text-gray-700 dark:text-gray-300 "
-                      size={19}
-                    />
-                  </div>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="border-gray-200 w-100 mt-4 mr-40">
-                  <DropdownMenuLabel>
-                    <div className="flex justify-between">
-                      <p className="">
-                        Notifications{" "}
-                        <span className="text-blue-500">{data?.total}</span>
+              {/* {Mobile sidebar} */}
+              <div className="md:hidden block">
+                <SidebarSmall
+                  modalOpen={modalOpen}
+                  setModalOpen={setModalOpen}
+                />
+              </div>
+
+              <div className="w-full flex  justify-end sticky z-60 top-5 bg-white dark:bg-[#1c1b22]">
+                {/* {verification} */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger className="bg-amber-500 hover:cursor-pointer text-sm hover:bg-amber-600 rounded-full px-2 md:px-3 h-7 mt-1.5 text-white hover:text-white">
+                    <div className="flex gap-2">
+                      <p className="mt-0.5 hidden md:block">
+                        Verification Pending
                       </p>
-                      <Button className="bg-red-600 hover:bg-red-700">
-                        CLEAR ALL
-                      </Button>
+                      <Icon
+                        icon="stash:question-solid"
+                        width="24"
+                        height="24"
+                      />
                     </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem className="text-lg bg-white">
-                    <div className="bg-white">
-                      {data?.data?.map((item, i) => (
-                        <div
-                          key={i}
-                          className="mt-5 px-5 border-b border-gray-200 py-1 hover:bg-gray-100"
-                        >
-                          <p>{item?.title}</p>
-                          <p>
-                            {" "}
-                            {new Date(item.createdAt).toLocaleString("en-US", {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                              hour: "numeric",
-                              minute: "2-digit",
-                              hour12: true,
-                            })}
-                          </p>
-                          <p className="rounded-md p-2">{item.description}</p>
-                        </div>
-                      ))}
-                      <div
-                        className="flex justify-center mt-2 mb-2"
-                        onClick={() => router.push("/notifications")}
-                      >
-                        <Button>VIEW ALL</Button>
+                  </DropdownMenuTrigger>
+
+                  <DropdownMenuContent className="border-gray-200 w-100 mt-4 mr-40">
+                    <DropdownMenuLabel>
+                      <div className="flex justify-between">
+                        <p>Reminder</p>
                       </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem className="text-sm bg-white  dark:bg-gray-800">
+                      <ul className="list-disc pl-4 space-y-1">
+                        <li>
+                          Unlock the full potential of your account by verifying
+                          your email address and mobile number! Here’s what you
+                          gain.
+                        </li>
+                        <li>
+                          Flexibility in Login: Choose to sign in effortlessly
+                          with either your email ID or mobile number, saying
+                          goodbye to remembering usernames.
+                        </li>
+                      </ul>
+                    </DropdownMenuItem>
+                    <div
+                      className="flex justify-center mt-2 mb-2"
+                      onClick={() => router.push("/user-profile")}
+                    >
+                      <Button>Verify</Button>
                     </div>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <DropdownMenu>
-                <DropdownMenuTrigger className="h-fit px-4 bg-gray-100 py-2 rounded-full text-gray-500 flex items-center hover:cursor-pointer">
-                  N
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="border-gray-200 w-65 mt-4 mr-40">
-                  <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <div className="">
-                    <DropdownMenuItem className="text-lg ">
-                      Refer a Friend
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <Fullscreen />
+                {/* {darkMode} */}{" "}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className={
+                        "border-none shadow-none rounded-full cursor-pointer mt-0.5"
+                      }
+                    >
+                      <Icon
+                        icon="line-md:moon"
+                        width="29"
+                        height="29"
+                        className="text-gray-500"
+                      />
+                      <Sun className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+                      <span className="sr-only">Toggle theme</span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className={"z-100"}>
+                    <DropdownMenuItem onClick={() => setTheme("light")}>
+                      Light
                     </DropdownMenuItem>
-                  </div>
-                  <div
-                    className=""
-                    onClick={() => router.push("/user-profile")}
-                  >
-                    <DropdownMenuItem className="text-lg flex">
-                      <User size={20} />
-                      My Profile
+                    <DropdownMenuItem onClick={() => setTheme("dark")}>
+                      Dark
                     </DropdownMenuItem>
-                  </div>
-                  <div
-                    className=""
-                    onClick={() => router.push("/notifications")}
-                  >
-                    <DropdownMenuItem className="text-lg">
-                      {" "}
-                      <Mail />
-                      Notification
+                    <DropdownMenuItem onClick={() => setTheme("system")}>
+                      System
                     </DropdownMenuItem>
-                  </div>
-                  <div onClick={() => handleLogout()}>
-                    <DropdownMenuItem className="text-lg text-red-600">
-                      {" "}
-                      <LogOut className="text-red-500" />
-                      Logout
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                {/* {Notification} */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger className="mt-0.5">
+                    <div className=" h-fit hover:bg-gray-100 dark:hover:bg-gray-800 hover:cursor-pointer mr-2 px-2 py-2 rounded-full text-gray-500 flex items-center">
+                      <Bell
+                        className="text-gray-600 dark:text-gray-300 "
+                        size={19}
+                      />
+                    </div>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="border-gray-200 w-100 mt-4 mr-40">
+                    <DropdownMenuLabel>
+                      <div className="flex justify-between">
+                        <p className="">
+                          Notifications{" "}
+                          <span className="text-blue-500">{data?.total}</span>
+                        </p>
+                        <Button className="bg-red-600 hover:bg-red-700">
+                          CLEAR ALL
+                        </Button>
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem className="text-lg bg-white">
+                      <div className="bg-white">
+                        {data?.data?.map((item, i) => (
+                          <div
+                            key={i}
+                            className="mt-5 px-5 border-b border-gray-200 py-1 hover:bg-gray-100"
+                          >
+                            <p>{item?.title}</p>
+                            <p>
+                              {" "}
+                              {new Date(item.createdAt).toLocaleString(
+                                "en-US",
+                                {
+                                  month: "short",
+                                  day: "numeric",
+                                  year: "numeric",
+                                  hour: "numeric",
+                                  minute: "2-digit",
+                                  hour12: true,
+                                }
+                              )}
+                            </p>
+                            <p className="rounded-md p-2">{item.description}</p>
+                          </div>
+                        ))}
+                        <div
+                          className="flex justify-center mt-2 mb-2"
+                          onClick={() => router.push("/notifications")}
+                        >
+                          <Button>VIEW ALL</Button>
+                        </div>
+                      </div>
                     </DropdownMenuItem>
-                  </div>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <DropdownMenu>
+                  <DropdownMenuTrigger className="h-fit px-4 bg-gray-100 py-2 rounded-full text-gray-500 flex items-center hover:cursor-pointer">
+                    N
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="border-gray-200 w-65 mt-4 mr-40">
+                    <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <div className="">
+                      <DropdownMenuItem className="text-lg ">
+                        Refer a Friend
+                      </DropdownMenuItem>
+                    </div>
+                    <div
+                      className=""
+                      onClick={() => router.push("/user-profile")}
+                    >
+                      <DropdownMenuItem className="text-lg flex">
+                        <User size={20} />
+                        My Profile
+                      </DropdownMenuItem>
+                    </div>
+                    <div
+                      className=""
+                      onClick={() => router.push("/notifications")}
+                    >
+                      <DropdownMenuItem className="text-lg">
+                        {" "}
+                        <Mail />
+                        Notification
+                      </DropdownMenuItem>
+                    </div>
+                    <div onClick={() => handleLogout()}>
+                      <DropdownMenuItem className="text-lg text-red-600">
+                        {" "}
+                        <LogOut className="text-red-500" />
+                        Logout
+                      </DropdownMenuItem>
+                    </div>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </div>
 
             {children}
 
             {/* {footer} */}
-            <div className="mt-10 mb-5 flex justify-between">
+            <div className="mt-auto mb-5 flex justify-between w-full max-w-7xl mx-auto pt-10">
               <p>© 2025, Made with ❤️ by thewaterfirm®</p>
               <div>
                 {" "}
@@ -319,7 +359,7 @@ export default function Layout({ children }) {
                     <DialogTrigger asChild>
                       <Button
                         variant="outline"
-                        className="bg-cyan-500 text-white rounded-2xl hover:bg-cyan-600 hover:text-white"
+                        className="bg-cyan-500 hidden md:block text-white rounded-2xl hover:bg-cyan-600 hover:text-white"
                       >
                         Request a Feature
                       </Button>
@@ -359,7 +399,6 @@ export default function Layout({ children }) {
                         <DialogClose asChild>
                           <Button variant="outline">Cancel</Button>
                         </DialogClose>
-                        {/* {title === ""|| description === "" ? "" : "" } */}
                         <Button
                           type="submit"
                           onClick={() => handleRequest()}

@@ -2,8 +2,6 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
-// import Chart from "react-apexcharts";
-// import moment from "moment";
 import { Bar, BarChart, XAxis, LineChart, Line } from "recharts";
 import { toast } from "sonner";
 import {
@@ -20,6 +18,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Icon } from "@iconify/react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const TenantHome = () => {
   const router = useRouter();
@@ -29,7 +33,8 @@ const TenantHome = () => {
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState(undefined);
   const [one, setOne] = useState(null);
-  const [formattedDate, setFormattedDate] = useState("10/2025");
+  const [formattedDate, setFormattedDate] = useState("October 2025");
+  const [apiMonth, setApiMonth] = useState("10/2025");
   const apiEndpoint = process.env.NEXT_PUBLIC_API_ENDPOINT;
   const apiEndpointTC = process.env.NEXT_PUBLIC_API_ENDPOINT_TC;
 
@@ -37,8 +42,6 @@ const TenantHome = () => {
     month: "2-digit",
     year: "numeric",
   });
-
-  console.log(formattedStartDate, "date");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -70,7 +73,7 @@ const TenantHome = () => {
         const token = localStorage.getItem("water-firm");
 
         const response = await axios.get(
-          `${apiEndpointTC}/api/v1/tc/tenant/twoMonths?startDate=${formattedStartDate}&endDate=${formattedDate}`,
+          `${apiEndpointTC}/api/v1/tc/tenant/twoMonths?startDate=${formattedStartDate}&endDate=${apiMonth}`,
           {
             headers: {
               "Content-Type": "application/json",
@@ -123,16 +126,37 @@ const TenantHome = () => {
     },
   };
 
+  // const handleSelect = (newDate) => {
+  //   if (newDate) {
+  //     setDate(newDate);
+  //     const formatted = newDate.toLocaleDateString("en-US", {
+  //       month: "2-digit",
+  //       year: "numeric",
+  //     });
+  //     const uiFormat = newDate.toLocaleDateString("en-US", {
+  //       month: "long",
+  //       year: "numeric",
+  //     });
+  //     setFormattedDate(formatted);
+  //     setOpen(false);
+  //   }
+  // };
+
   const handleSelect = (newDate) => {
-    if (newDate) {
-      setDate(newDate);
-      const formatted = newDate.toLocaleDateString("en-US", {
-        month: "2-digit",
-        year: "numeric",
-      });
-      setFormattedDate(formatted);
-      setOpen(false);
-    }
+    if (!newDate) return;
+    const uiFormat = newDate.toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric",
+    });
+    const apiFormat = newDate.toLocaleDateString("en-US", {
+      month: "2-digit",
+      year: "numeric",
+    });
+    setFormattedDate(uiFormat);
+    setApiMonth(apiFormat);
+    setDate(newDate);
+    setOpen(false);
+    handleMonChange(newDate);
   };
 
   // const monthData = month?.events?.map((item) => ({
@@ -168,7 +192,7 @@ const TenantHome = () => {
     });
     const endDate = formattedDate;
     fetch(
-      `${apiEndpointTC}/api/v1/tc/tenant/twoMonths?startDate=${startDate}&endDate=${endDate}`,
+      `${apiEndpointTC}/api/v1/tc/tenant/twoMonths?startDate=${startDate}&endDate=${apiMonth}`,
       {
         method: "GET",
         headers: {
@@ -191,128 +215,239 @@ const TenantHome = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="">
       {/* {Header} */}
 
       {/* {Body} */}
       <div className="w-full">
-        <div className="py-5 gap-5 lg:flex justify-between">
+        <div className="py-5 gap-5 lg:flex max-w-7xl mx-auto justify-between">
           {/* {left} */}
-          <div className="text-center flex justify-around w-full lg:w-4/5 py-5 border rounded-md border-gray-200">
-            <div>
-              <h2 className="text-gray-500">Consumption Comparison</h2>
-              <div className="flex mt-5  justify-between gap-8">
+          <div className="text-center md:flex justify-around w-full lg:w-4/5 py-5 border rounded-md border-gray-200">
+            <div className="pb-5 px-4 relative">
+              <h2 className="text-gray-400 ">Consumption Comparison</h2>
+              <div className="flex mt-5 justify-between gap-8 ">
                 <div>
-                  <p className="text-gray-600">Current Month</p>
-                  <p className="text-lg">
+                  <div className="flex gap-2 ">
+                    <div className="bg-green-100 h-7 rounded-sm p-1">
+                      <Icon
+                        icon="line-md:speedometer-loop"
+                        width="20"
+                        height="18"
+                        className=" text-green-500"
+                      />
+                    </div>
+                    <p className="text-gray-500 text-sm mt-1">Current Month</p>
+                  </div>
+                  <p className="text-lg text-left mt-2">
                     {data?.currentBillValue?.billValue || "0"} L
                   </p>
+                  <p className="text-sm text-gray-400 text-left mt-2">
+                    {data?.currentBillValue?.billValue || "0"} INR
+                  </p>
                 </div>
-                <div className="border-r border-gray-300"></div>
+
+                <div className="border-r ml-1 border-gray-300"></div>
+                {/* <div className="">
+                  <p className="absolute justify-center">vs</p>
+                </div> */}
                 <div>
-                  <p className="text-gray-600">Previous Month</p>
-                  <p className="text-lg">
+                  <div className="flex gap-2">
+                    <p className="text-gray-500 text-sm mt-1">Previous Month</p>
+                    <div className="bg-red-100 h-7 rounded-sm p-1">
+                      <Icon
+                        icon="line-md:speedometer-loop"
+                        width="20"
+                        height="18"
+                        className=" text-red-500"
+                      />
+                    </div>
+                  </div>
+                  <p className="text-lg  text-right mt-2">
                     {data?.previousMonthBillValue?.billValue || "0"} L
+                  </p>
+                  <p className="text-sm text-gray-400 text-right mt-2">
+                    {data?.currentBillValue?.billValue || "0"} INR
                   </p>
                 </div>
               </div>
+              <div className="w-full bg-red-500 h-2.5 mt-3 rounded-full border-gray-300"></div>
             </div>
-            <div className="border border-gray-200"></div>
-            <div className="text-center w-1/5 mt-7">
-              <p>{data?.todayAvg === null ? "0" : data?.totalAvg || "0"} L</p>
-              <p className="text-gray-500 text-sm">Daily Average</p>
+            <div className="border border-gray-100 hidden md:block"></div>
+            <div className="text-center md:w-1/5 mt-7">
+              <div className="flex justify-center ">
+                <div className="bg-orange-100 px-3 py-3 rounded-full">
+                  <Icon
+                    icon="simple-line-icons:speedometer"
+                    width="18"
+                    height="18"
+                    className="text-orange-500"
+                  />
+                </div>
+              </div>
+              <div className="mt-3">
+                <p>{data?.todayAvg === null ? "0" : data?.totalAvg || "0"} L</p>
+                <p className="text-gray-500 text-sm">Daily Average</p>
+              </div>
             </div>
           </div>
           {/* <div className="border border-gray-200"></div> */}
 
           {/* {right} */}
-          <div className="w-full text-white border mt-5 lg:mt-0 border-gray-200 bg-[#00cfe8] p-5 rounded-md">
-            <p className="text-lg font-bold">
-              Flat & Floor No: {data?.flatNo}-{data?.floorNo}
-            </p>
-            <p>Total of 0 meters has been installed in my property.</p>
-            <div className="grid grid-cols-2 mt-5 gap-5">
-              <p>Serial No</p>
-              <p>Meter Reading</p>
-              <p>Last Updated</p>
-              <p>Last Sync</p>
+          <div className="lg:w-[85%] w-full text-white border mt-5 lg:mt-0 border-gray-200 bg-[#00cfe8] p-5 rounded-md">
+            <div className="flex justify-between">
+              <div className="mt-7">
+                <p className="text-xl font-semibold">
+                  Flat & Floor No: {data?.flatNo}-{data?.floorNo}
+                </p>
+                <p className="text-sm">
+                  Total of 0 meters has been installed in my property.
+                </p>
+              </div>
+              <img
+                src="https://development.d2eau5x2ip1t36.amplifyapp.com/images/meter.png"
+                className="w-30 h-30"
+              />
+            </div>
+            <div className="grid md:grid-cols-1 mt-5 md:mt-0 lg:grid-cols-2 gap-5">
+              <div className="flex gap-3">
+                <div className="bg-[#00b6cc] px-2 rounded-sm py-0.5">---</div>
+                <p>Serial No</p>
+              </div>
+              <div className="flex gap-3">
+                <div className="bg-[#00b6cc] px-2 rounded-sm py-0.5 text-sm">
+                  --- L
+                </div>
+                <p>Meter Reading</p>
+              </div>
+              <div className="flex gap-3">
+                <div className="bg-[#00b6cc] px-2 rounded-sm py-0.5 text-sm">
+                  Invalid date
+                </div>
+                <p>Last Updated</p>
+              </div>
+              <div className="flex gap-3">
+                <div className="bg-[#00b6cc] px-2 rounded-sm py-0.5 text-sm">
+                  Nov 24, 2025 10:20 AM
+                </div>
+                <p>Last Sync</p>
+              </div>
             </div>
           </div>
         </div>
 
         {/* {monthly consumption} */}
-        <div className="max-w-7xl mx-auto">
-          <div className="p-4 border border-gray-200 mt-5 rounded-md">
-            <div className="flex justify-between border-b border-gray-200 pb-3">
-              <p className="text-lg">Monthly Consumption</p>
+        <div className="max-w-7xl mx-auto relative">
+          <div className=" border border-gray-200 rounded-md">
+            <div className="flex justify-between border-b border-gray-200 py-7 px-5">
+              <p className="text-xl">Monthly Consumption</p>
             </div>
 
-            <div className="">
-              <div className="flex justify-between mt-3">
-                <p>Nov 2025</p>
-                <div className="flex flex-col gap-3">
-                  <Label htmlFor="date" className="px-1">
+            <div className="px-5 py-3 overflow-auto">
+              <div className="flex justify-between mt-3 min-w-[800px]">
+                <p className="text-xl ">Nov 2025</p>
+                <div className="flex flex-col gap-0">
+                  <Label htmlFor="date" className="px-1 text-sm text-gray-500">
                     Compare with
                   </Label>
-                  <Popover open={open} onOpenChange={setOpen}>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        id="date"
-                        className="w-48 justify-between font-normal"
+                  <div className="flex gap-3">
+                    <Popover open={open} onOpenChange={setOpen}>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          id="date"
+                          className="w-48 justify-between font-normal border border-gray-300"
+                        >
+                          {formattedDate || "Select date"}
+                          <ChevronDownIcon />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent
+                        className="w-auto overflow-hidden p-0"
+                        align="start"
                       >
-                        {formattedDate || "Select date"}
-                        <ChevronDownIcon />
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent
-                      className="w-auto overflow-hidden p-0"
-                      align="start"
-                    >
-                      <Calendar
-                        mode="single"
-                        selected={date}
-                        captionLayout="dropdown"
-                        onSelect={handleSelect}
-                        onMonthChange={(m) => {
-                          handleMonChange(m);
-                        }}
-                        classNames={{
-                          table: "hidden",
-                          weekdays: "hidden",
-                          week: "hidden",
-                        }}
-                      />
-                    </PopoverContent>
-                  </Popover>
+                        <Calendar
+                          mode="single"
+                          selected={date}
+                          captionLayout="dropdown"
+                          onSelect={handleSelect}
+                          onMonthChange={(m) => {
+                            handleMonChange(m);
+                            const uiFormat = m.toLocaleDateString("en-US", {
+                              month: "long",
+                              year: "numeric",
+                            });
+                            const apiFormat = m.toLocaleDateString("en-US", {
+                              month: "2-digit",
+                              year: "numeric",
+                            });
+                            setFormattedDate(uiFormat);
+                            setApiMonth(apiFormat);
+                          }}
+                          classNames={{
+                            table: "hidden",
+                            weekdays: "hidden",
+                            week: "hidden",
+                          }}
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <Tooltip>
+                      <TooltipTrigger asChild className="cursor-pointer">
+                        <Icon
+                          icon="gridicons:notice-outline"
+                          width="20"
+                          height="20"
+                          className="mt-2 text-gray-500"
+                        />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Select month for compare to actual month</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
                 </div>
               </div>
-              <ChartContainer config={chartConfig} className="h-[400px] w-full">
+
+              <ChartContainer
+                config={chartConfig}
+                className="h-[400px] lg:w-full min-w-[800px]"
+              >
                 <LineChart accessibilityLayer data={monthData}>
                   <XAxis dataKey="start" stroke="#6b7280" />
                   <Line
                     dataKey="value"
                     fill="var(--color-desktop)"
                     radius={4}
+                    strokeWidth={3}
+                    stroke="#f88b05"
                   />
                   <ChartTooltip content={<ChartTooltipContent />} />
                 </LineChart>
               </ChartContainer>
-              <div className="flex justify-center gap-6">
-                <p>November - 2025</p>
-                <p>{formattedDate}</p>
+              <div className="flex text-xs justify-center gap-6">
+                <div className="flex gap-2">
+                  <div className="bg-cyan-500 w-2 h-2 rounded-full mt-1"></div>
+                  <p>November - 2025</p>
+                </div>
+                <div className="flex gap-2">
+                  <div className="bg-orange-500 w-2 h-2 rounded-full mt-1"></div>
+                  <p>{formattedDate}</p>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         {/* {Yearly Consumption} */}
-        <div>
-          <div className="p-4 border border-gray-200 mt-5 rounded-md">
+        <div className="max-w-7xl mx-auto overflow-x-auto">
+          <div className="p-4 border border-gray-200 mt-5 rounded-md  min-w-[800px]">
             <div className="flex justify-between border-b border-gray-200 pb-3">
               <p className="text-lg">Yearly Consumption</p>
             </div>
-            <ChartContainer config={chartConfig} className="h-[400px] w-full">
+            <ChartContainer
+              config={chartConfig}
+              className="h-[400px] w-full min-w-[770px]"
+            >
               <LineChart accessibilityLayer data={yearData}>
                 <XAxis
                   dataKey="start"
@@ -321,11 +456,27 @@ const TenantHome = () => {
                   }
                   stroke="#6b7280"
                 />
-                <Line dataKey="value" fill="var(--color-desktop)" radius={4} />
+                <Line
+                  dataKey="value"
+                  fill="var(--color-desktop)"
+                  radius={4}
+                  strokeWidth={3}
+                  stroke="#f88b05"
+                />
 
                 <ChartTooltip content={<ChartTooltipContent />} />
               </LineChart>
             </ChartContainer>
+            <div className="flex text-xs justify-center gap-6">
+              <div className="flex gap-2">
+                <div className="bg-cyan-500 w-2 h-2 rounded-full mt-1"></div>
+                <p>2025</p>
+              </div>
+              <div className="flex gap-2">
+                <div className="bg-orange-500 w-2 h-2 rounded-full mt-1"></div>
+                <p>2024</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
