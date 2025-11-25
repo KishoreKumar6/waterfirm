@@ -36,6 +36,7 @@ const Page = () => {
   const [formattedDate, setFormattedDate] = useState("10/2025");
   const [showCustomTab, setShowCustomTab] = useState(false);
   const [yearOfYear, setYearOfYear] = useState(2025);
+  const [closeCustomTab, setCloseCustomTab] = useState(false);
   const apiEndpointTC = process.env.NEXT_PUBLIC_API_ENDPOINT_TC;
 
   const monthFormat = date?.toLocaleDateString("en-US", {
@@ -482,23 +483,98 @@ const Page = () => {
   // );
 
   return (
-    <div className="w-full max-w-7xl min-h-150 mx-auto border border-gray-200 p-7 rounded-md relative">
-      <Tabs defaultValue="month" className="w-full">
-        <TabsList className="absolute top-11 right-32 z-50">
+    <div className="w-full mt-6 max-w-7xl min-h-150 mx-auto overflow-auto border border-gray-200 p-7 rounded-md">
+      <Tabs defaultValue="month" className="min-w-[800px] relative">
+        <TabsList className="absolute top-0 bg-white right-0 z-50">
           <div onClick={() => setShowCustomTab(false)}>
-            <TabsTrigger value="month">Month</TabsTrigger>
+            <div className="border rounded-l-sm hover:cursor-pointer">
+              <TabsTrigger
+                value="month"
+                className={`shadow-none hover:bg-gray-100 h-10 w-10 px-7 py-1 rounded-l-sm  hover:cursor-pointer ${
+                  showCustomTab ? "" : ""
+                }`}
+              >
+                Month
+              </TabsTrigger>
+            </div>
           </div>
-          <TabsTrigger value="year">Year</TabsTrigger>
+          <div
+            className="border hover:cursor-pointer"
+            onClick={() => setShowCustomTab(false)}
+          >
+            <TabsTrigger
+              value="year"
+              className={
+                "shadow-none h-10 w-10 hover:bg-gray-100 px-7 py-1  rounded-r-sm hover:cursor-pointer"
+              }
+            >
+              Year
+            </TabsTrigger>
+          </div>
+          {closeCustomTab && (
+            <div className="border rounded-r-sm hover:cursor-pointer">
+              <TabsTrigger
+                value="custom"
+                className={
+                  "shadow-none h-10 w-10 hover:bg-gray-100 px-9 py-1  rounded-r-sm hover:cursor-pointer"
+                }
+              >
+                Custom
+              </TabsTrigger>
+            </div>
+          )}
         </TabsList>
 
         {/* {month} */}
         <TabsContent value="month">
           <Tabs defaultValue="calendar" className="w-full relative">
             {!showCustomTab && (
-              <TabsList className={`absolute top-4 right-60`}>
-                <TabsTrigger value="calendar">Calendar</TabsTrigger>
-                <TabsTrigger value="barchart">BarChart</TabsTrigger>
-                <TabsTrigger value="lineChart">LineChart</TabsTrigger>
+              <TabsList
+                className={`absolute top-0  bg-white shadow-none border-gray-300 rounded-sm ${
+                  closeCustomTab ? "right-51" : "right-32"
+                }`}
+              >
+                <div className="border rounded-l-sm hover:cursor-pointer">
+                  <TabsTrigger
+                    value="calendar"
+                    className={
+                      "shadow-none h-10 w-10 px-2 py-1 hover:bg-gray-100 rounded-l-sm  hover:cursor-pointer"
+                    }
+                    onClick={() => setCloseCustomTab(true)}
+                  >
+                    <Icon
+                      icon="simple-line-icons:calender"
+                      width="30"
+                      height="28"
+                    />
+                  </TabsTrigger>
+                </div>
+                <div className="border">
+                  <TabsTrigger
+                    value="barchart"
+                    className={
+                      "shadow-none h-10 w-10 px-2 py-1 hover:bg-gray-100 hover:cursor-pointer"
+                    }
+                    onClick={() => setCloseCustomTab(false)}
+                  >
+                    <Icon
+                      icon="heroicons:chart-bar-20-solid"
+                      width="20"
+                      height="20"
+                    />
+                  </TabsTrigger>
+                </div>
+                <div className="border rounded-r-sm ">
+                  <TabsTrigger
+                    value="lineChart"
+                    className={
+                      "shadow-none h-10 rounded-r-sm w-10 hover:bg-gray-100 px-2 py-1 hover:cursor-pointer"
+                    }
+                    onClick={() => setCloseCustomTab(false)}
+                  >
+                    <Icon icon="mynaui:chart-line" width="24" height="24" />
+                  </TabsTrigger>
+                </div>
               </TabsList>
             )}
             <div className="flex gap-3">
@@ -517,9 +593,10 @@ const Page = () => {
                   setDate(m);
                   handleMonChange(m);
                 }}
+                className={"border-none"}
               />
               <Select>
-                <SelectTrigger className="w-[180px] mt-3">
+                <SelectTrigger className="w-[180px] hover:cursor-pointer">
                   <SelectValue placeholder="" />
                 </SelectTrigger>
                 <SelectContent>
@@ -535,22 +612,23 @@ const Page = () => {
             {/* {calendar} */}
             {!showCustomTab && (
               <TabsContent value="calendar">
-                <Button
-                  onClick={() => setShowCustomTab(true)}
-                  className="absolute top-4 right-0 bg-gray-100 text-black hover:bg-gray-300"
-                >
-                  Custom
-                </Button>
                 <Calendar
                   mode="single"
-                  // selected={date}
-                  // onSelect={setDate}
-                  // onMonthChange={(m) => {
-                  //   handleMonChange(m);
-                  // }}
-                  key={date}
-                  defaultMonth={date}
-                  className="rounded-lg border w-full mx-auto border-gray-300 "
+                  selected={date}
+                  onSelect={(d) => {
+                    setDate(d);
+                  }}
+                  classNames={{
+                    month_caption: "hidden",
+                    button_next: "hidden",
+                    button_previous: "hidden",
+                  }}
+                  month={date}
+                  onMonthChange={(m) => {
+                    setDate(m);
+                    handleMonChange(m);
+                  }}
+                  className="w-full mx-auto "
                   buttonVariant="ghost"
                   itemTitle={eventsByDate}
                   monthFormat={monthFormat}
@@ -574,7 +652,7 @@ const Page = () => {
                   />
                   <Bar
                     dataKey="value"
-                    fill="var(--color-desktop)"
+                    fill="#22d3ee"
                     radius={4}
                     className="w-full"
                   />
@@ -608,8 +686,10 @@ const Page = () => {
                   <XAxis dataKey="start" stroke="#6b7280" />
                   <Line
                     dataKey="value"
-                    fill="var(--color-desktop)"
+                    fill="#00ffeb"
+                    strokeWidth={2}
                     radius={4}
+                    stroke="#00cfe8"
                   />
                   <ChartTooltip content={<ChartTooltipContent />} />
                 </LineChart>
@@ -633,10 +713,52 @@ const Page = () => {
         <TabsContent value="year">
           <Tabs defaultValue="calendar" className="w-full relative">
             {!showCustomTab && (
-              <TabsList className={`absolute top-4 right-60`}>
-                <TabsTrigger value="calendar">Calendar</TabsTrigger>
-                <TabsTrigger value="barChart">BarChart</TabsTrigger>
-                <TabsTrigger value="lineChart">LineChart</TabsTrigger>
+              <TabsList
+                className={`absolute top-0  bg-white shadow-none border-gray-300 rounded-sm ${
+                  closeCustomTab ? "right-51" : "right-32"
+                }`}
+              >
+                <div className="border rounded-l-sm hover:cursor-pointer">
+                  <TabsTrigger
+                    value="calendar"
+                    className={
+                      "shadow-none h-10 w-10 px-2 py-1 hover:bg-gray-100 rounded-l-sm  hover:cursor-pointer"
+                    }
+                    onClick={() => setCloseCustomTab(true)}
+                  >
+                    <Icon
+                      icon="simple-line-icons:calender"
+                      width="30"
+                      height="28"
+                    />
+                  </TabsTrigger>
+                </div>
+                <div className="border">
+                  <TabsTrigger
+                    value="barChart"
+                    className={
+                      "shadow-none h-10 w-10 px-2 py-1 hover:bg-gray-100 hover:cursor-pointer"
+                    }
+                    onClick={() => setCloseCustomTab(false)}
+                  >
+                    <Icon
+                      icon="heroicons:chart-bar-20-solid"
+                      width="20"
+                      height="20"
+                    />
+                  </TabsTrigger>
+                </div>
+                <div className="border rounded-r-sm ">
+                  <TabsTrigger
+                    value="lineChart"
+                    className={
+                      "shadow-none h-10 rounded-r-sm w-10 hover:bg-gray-100 px-2 py-1 hover:cursor-pointer"
+                    }
+                    onClick={() => setCloseCustomTab(false)}
+                  >
+                    <Icon icon="mynaui:chart-line" width="24" height="24" />
+                  </TabsTrigger>
+                </div>
               </TabsList>
             )}
             <div className="flex gap-4">
@@ -662,7 +784,7 @@ const Page = () => {
                 />
               </div>
               <Select>
-                <SelectTrigger className="w-[180px] mt-3">
+                <SelectTrigger className="w-[180px] mt-3 hover:cursor-pointer">
                   <SelectValue placeholder="" />
                 </SelectTrigger>
                 <SelectContent>
@@ -678,12 +800,6 @@ const Page = () => {
             {/* {calendar} */}
             {!showCustomTab && (
               <TabsContent value="calendar" className="mt-18">
-                <Button
-                  onClick={() => setShowCustomTab(true)}
-                  className="absolute top-4 right-0 bg-gray-100 text-black hover:bg-gray-300"
-                >
-                  Custom
-                </Button>
                 <div className=" w-full relative">
                   {yearData?.events === null ? (
                     "No Events In This Year"
@@ -707,7 +823,7 @@ const Page = () => {
             )}
 
             {/* {BarChart} */}
-            <TabsContent value="barChart" className="w-full">
+            <TabsContent value="barChart" className="w-full border px-3 mt-3">
               <ChartContainer config={chartConfig} className="w-full h-[400px]">
                 <BarChart accessibilityLayer data={yearStart}>
                   <XAxis
@@ -719,7 +835,7 @@ const Page = () => {
                   />
                   <Bar
                     dataKey="value"
-                    fill="var(--color-desktop)"
+                    fill="#22d3ee"
                     radius={4}
                     className="w-full"
                   />
@@ -729,7 +845,7 @@ const Page = () => {
             </TabsContent>
 
             {/* {lineChart} */}
-            <TabsContent value="lineChart" className="w-full">
+            <TabsContent value="lineChart" className="w-full border px-3 mt-3">
               <ChartContainer
                 config={chartConfig}
                 className=" h-[400px] w-full"
@@ -744,8 +860,10 @@ const Page = () => {
                   />
                   <Line
                     dataKey="value"
-                    fill="var(--color-desktop)"
+                    fill="#00ffeb"
+                    strokeWidth={2}
                     radius={4}
+                    stroke="#00cfe8"
                   />
                   <ChartTooltip content={<ChartTooltipContent />} />
                 </LineChart>
@@ -763,6 +881,10 @@ const Page = () => {
               </TabsList>
             )}
           </Tabs>
+        </TabsContent>
+
+        <TabsContent value="custom" className="pt-14">
+          <CustomCalender />
         </TabsContent>
       </Tabs>
     </div>

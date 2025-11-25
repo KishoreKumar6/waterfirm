@@ -34,11 +34,11 @@ export default function Fullscreen({ width = 28, fullscreenContainer }) {
       className=" rounded cursor-pointer text-black  ml-2"
     >
       {!screen ? (
-        <div className="hover:bg-gray-100 hidden md:block dark:hover:bg-gray-800 rounded-full px-2 py-1">
-          <div className="border rounded-sm px-0.5">
+        <div className="hover:bg-gray-100 hidden md:block dark:hover:bg-gray-800 rounded-full px-2 py-2">
+          <div className="border-2 border-gray-500 rounded-sm px-0.5">
             <Icon
               icon="tdesign:fullscreen"
-              width="15"
+              width="18"
               height="20"
               className="text-gray-700 dark:text-gray-300"
             />

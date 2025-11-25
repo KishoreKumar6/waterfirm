@@ -51,6 +51,17 @@ import { Checkbox } from "@/components/ui/checkbox";
 import Fullscreen from "@/components/fullScreen";
 import { Icon } from "@iconify/react";
 import SidebarSmall from "@/components/SidebarSmall";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { Users, Home, FileChartColumn, Clock7, ChartLine } from "lucide-react";
 
 export default function Layout({ children }) {
   const router = useRouter();
@@ -63,6 +74,7 @@ export default function Layout({ children }) {
   const apiEndpoint = process.env.NEXT_PUBLIC_API_ENDPOINT_TC;
   const [screen, setScreen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -141,8 +153,21 @@ export default function Layout({ children }) {
     }
   };
 
+  const items = [
+    { title: "Dashboard", icon: Home, url: "/tenant-home" },
+    { title: "Analytics", icon: ChartLine, url: "/tenant/analytics" },
+    { title: "Custom Profile", icon: Clock7, url: "/tenant/custom-profile" },
+    { title: "My Bills", icon: FileChartColumn, url: "/tenant/invoice" },
+    { title: "Family Centre", icon: Users, url: "/tenant/familyManagement" },
+    {
+      title: "Knowledge Hub",
+      icon: CircleQuestionMark,
+      url: "/tenant/knowledge-hub",
+    },
+  ];
+
   return (
-    <div className="min-h-screen flex flex-col px-4">
+    <div className="min-h-screen flex flex-col px-5">
       <div className="flex flex-1">
         <SidebarProvider>
           <Sidebar className={"hidden lg:block"}>
@@ -151,36 +176,67 @@ export default function Layout({ children }) {
           {/* <SidebarTrigger /> */}
           <div className="w-full mt-5 mx-auto flex flex-col">
             {/* {Header} */}
-
-            <div className="border py-3 px-4 max-w-7xl mx-auto border-gray-200 rounded-md flex justify-between w-full">
-              <div
-                className="md:hidden mt-2"
-                onClick={() => setModalOpen(true)}
-              >
-                <Menu size={22} className="text-gray-600" />
-              </div>
-
+            <div className="border py-3 px-4 max-w-7xl mx-auto border-gray-200 rounded-md flex justify-between w-full sticky z-60 top-5 bg-white dark:bg-[#1c1b22]">
               {/* {Mobile sidebar} */}
-              <div className="md:hidden block">
-                <SidebarSmall
-                  modalOpen={modalOpen}
-                  setModalOpen={setModalOpen}
-                />
+              <div className="md:hidden mt-2 ">
+                <Sheet>
+                  <SheetTrigger>
+                    <Menu className="text-gray-600" />
+                  </SheetTrigger>
+                  <SheetContent side="left" className={"z-100 w-70"}>
+                    <SheetHeader>
+                      <SheetTitle>
+                        <div className="flex gap-3 items-center mt-3">
+                          <Image
+                            src="https://development.d2eau5x2ip1t36.amplifyapp.com/images/twf.png"
+                            width={40}
+                            height={10}
+                            alt="image"
+                          />
+                          <p className="text-[22px]">
+                            the
+                            <span className="text-cyan-700 font-bold">
+                              water
+                            </span>
+                            firm
+                          </p>
+                        </div>
+                      </SheetTitle>
+                    </SheetHeader>
+                    {items.map((item, i) => {
+                      const isActive = pathname === item.url;
+                      return (
+                        <Link href={item.url} className="px-5" key={item.title}>
+                          <SheetClose asChild>
+                            <Button
+                              className={`px-6 h-10 mt-1 text-[17px] py-2 w-full ${
+                                isActive
+                                  ? "bg-gradient-to-r from-cyan-500 to-[#4cddef] hover:bg-[#4cddef] shadow-lg hover:text-white text-white "
+                                  : "text-gray-400 bg-white hover:bg-gray-100 dark:hover:bg-gray-800"
+                              }`}
+                            >
+                              <div className="flex gap-2">
+                                <item.icon />
+                                <span>{item.title}</span>
+                              </div>
+                            </Button>
+                          </SheetClose>
+                        </Link>
+                      );
+                    })}
+                  </SheetContent>
+                </Sheet>
               </div>
 
-              <div className="w-full flex  justify-end sticky z-60 top-5 bg-white dark:bg-[#1c1b22]">
+              <div className="w-full flex justify-end ">
                 {/* {verification} */}
                 <DropdownMenu>
-                  <DropdownMenuTrigger className="bg-amber-500 hover:cursor-pointer text-sm hover:bg-amber-600 rounded-full px-2 md:px-3 h-7 mt-1.5 text-white hover:text-white">
+                  <DropdownMenuTrigger className="bg-amber-500 hover:cursor-pointer text-sm duration-300 transition-all hover:bg-amber-600 rounded-full px-2 md:px-3 lg:h-7 h-8 mt-1.5 text-white hover:text-white">
                     <div className="flex gap-2">
                       <p className="mt-0.5 hidden md:block">
                         Verification Pending
                       </p>
-                      <Icon
-                        icon="stash:question-solid"
-                        width="24"
-                        height="24"
-                      />
+                      <Icon icon="fe:question" width="18" height="24" />
                     </div>
                   </DropdownMenuTrigger>
 
@@ -221,7 +277,7 @@ export default function Layout({ children }) {
                       variant="outline"
                       size="icon"
                       className={
-                        "border-none shadow-none rounded-full cursor-pointer mt-0.5"
+                        "border-none shadow-none rounded-full cursor-pointer flex justify-center mt-0.5"
                       }
                     >
                       <Icon
@@ -256,14 +312,16 @@ export default function Layout({ children }) {
                       />
                     </div>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent className="border-gray-200 w-100 mt-4 mr-40">
+                  <DropdownMenuContent className="border-gray-200 lg:w-100 mt-4 w-[82%] ml-4 lg:mr-40">
                     <DropdownMenuLabel>
                       <div className="flex justify-between">
-                        <p className="">
+                        <p className="text-lg mt-1">
                           Notifications{" "}
-                          <span className="text-blue-500">{data?.total}</span>
+                          <span className="text-cyan-500 bg-cyan-100 p-1 text-sm rounded-full">
+                            {data?.total}
+                          </span>
                         </p>
-                        <Button className="bg-red-600 hover:bg-red-700">
+                        <Button className="bg-red-400 hover:bg-red-500">
                           CLEAR ALL
                         </Button>
                       </div>
@@ -274,10 +332,10 @@ export default function Layout({ children }) {
                         {data?.data?.map((item, i) => (
                           <div
                             key={i}
-                            className="mt-5 px-5 border-b border-gray-200 py-1 hover:bg-gray-100"
+                            className="mt-5 lg:px-5 border-b border-gray-200 py-1 hover:bg-gray-100"
                           >
-                            <p>{item?.title}</p>
-                            <p>
+                            <p className="text-sm ">{item?.title}</p>
+                            <p className="text-xs mt-2 text-gray-500">
                               {" "}
                               {new Date(item.createdAt).toLocaleString(
                                 "en-US",
@@ -291,14 +349,22 @@ export default function Layout({ children }) {
                                 }
                               )}
                             </p>
-                            <p className="rounded-md p-2">{item.description}</p>
+                            <p className="rounded-md text-sm mt-2 text-gray-500 lg:p-2">
+                              {item.description}
+                            </p>
                           </div>
                         ))}
                         <div
                           className="flex justify-center mt-2 mb-2"
                           onClick={() => router.push("/notifications")}
                         >
-                          <Button>VIEW ALL</Button>
+                          <Button
+                            className={
+                              "w-full bg-cyan-500 hover:bg-cyan-600 text-center flex justify-center"
+                            }
+                          >
+                            VIEW ALL
+                          </Button>
                         </div>
                       </div>
                     </DropdownMenuItem>
@@ -308,7 +374,7 @@ export default function Layout({ children }) {
                   <DropdownMenuTrigger className="h-fit px-4 bg-gray-100 py-2 rounded-full text-gray-500 flex items-center hover:cursor-pointer">
                     N
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent className="border-gray-200 w-65 mt-4 mr-40">
+                  <DropdownMenuContent className="border-gray-200 w-65 mt-4 mr-15">
                     <DropdownMenuLabel>My Account</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <div className="">
@@ -336,10 +402,12 @@ export default function Layout({ children }) {
                       </DropdownMenuItem>
                     </div>
                     <div onClick={() => handleLogout()}>
-                      <DropdownMenuItem className="text-lg text-red-600">
+                      <DropdownMenuItem className="text-lg text-red-600 hover:text-red-500">
                         {" "}
-                        <LogOut className="text-red-500" />
-                        Logout
+                        <LogOut className="text-red-500 hover:text-red-500" />
+                        <p className="text-red-500 hover:text-red-500">
+                          Logout
+                        </p>
                       </DropdownMenuItem>
                     </div>
                   </DropdownMenuContent>

@@ -39,7 +39,7 @@ export function AppSidebar() {
   const pathname = usePathname();
 
   return (
-    <Sidebar className="border-gray-300">
+    <Sidebar className="border-gray-200 border z-100">
       <SidebarContent className="bg-white dark:bg-[#1c1b22]">
         <SidebarGroup>
           <SidebarGroupLabel>

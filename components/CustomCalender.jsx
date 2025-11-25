@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/pagination";
 import { set } from "date-fns";
 import { toast } from "sonner";
+import { Label } from "@/components/ui/label";
 
 const CustomProfile = () => {
   const apiEndpointTC = process.env.NEXT_PUBLIC_API_ENDPOINT_TC;
@@ -82,22 +83,30 @@ const CustomProfile = () => {
   // ${startDate && endDate ? "mt-150" : "mt-40"}
 
   return (
-    <div className={`w-full absolute top-15`}>
-      <div className="flex justify-center max-w-xl mx-auto gap-4">
-        <Input
-          type="date"
-          placeholder="date"
-          onChange={(e) => setStartDate(e.target.value)}
-        />
-        <Input
-          type="date"
-          placeholder="date"
-          onChange={(e) => setEndDate(e.target.value)}
-        />
+    <div className={`w-full`}>
+      <div className="flex mb-6 justify-center max-w-xl mx-auto gap-4">
+        <div>
+          <Label className={"text-sm  ml-3"}>Start Date</Label>
+          <Input
+            type="date"
+            placeholder="date"
+            onChange={(e) => setStartDate(e.target.value)}
+            className={"py-4 w-60"}
+          />
+        </div>
+        <div>
+          <Label className={"text-sm ml-3"}>End Date</Label>
+          <Input
+            type="date"
+            placeholder="date"
+            onChange={(e) => setEndDate(e.target.value)}
+            className={"py-4 w-60"}
+          />
+        </div>
         {clearButton ? (
           <Button
             className={
-              "bg-red-500 hover:bg-red-600 text-white hover:text-white"
+              "bg-red-400 hover:bg-red-500 hover:cursor-pointer mt-7 rounded-md text-white hover:text-white"
             }
             onClick={() => handleClearButton()}
           >
@@ -107,7 +116,7 @@ const CustomProfile = () => {
           <Button
             variant="outline"
             className={
-              "bg-cyan-500 text-white hover:bg-cyan-600 hover:text-white"
+              "bg-cyan-400 mt-7 rounded-md hover:cursor-pointer text-white hover:bg-cyan-500 hover:text-white"
             }
             onClick={() => fetchData()}
           >
@@ -116,13 +125,13 @@ const CustomProfile = () => {
         )}
       </div>
 
-      <Table className={"mt-2"}>
-        <TableHeader className={"border-b border-gray-300"}>
-          <TableRow
-            className={"border-b border-gray-300 bg-gray-50 dark:bg-black/50"}
-          >
-            <TableHead className={"py-0"}>Date</TableHead>
-            <TableHead>Consumption</TableHead>
+      <Table className={""}>
+        <TableHeader className={"border-b border-gray-200 bg-gray-50 h-15"}>
+          <TableRow className={"border-b border-gray-200  dark:bg-black/50"}>
+            <TableHead className={"text-sm w-150 border-r-2"}>Date</TableHead>
+            <TableHead className={"w-150 text-xs"}>
+              CONSUMPTION (LITRES)
+            </TableHead>
           </TableRow>
         </TableHeader>
 
@@ -130,7 +139,7 @@ const CustomProfile = () => {
           <TableBody className={"border-gray-300"}>
             {customData?.events?.slice(startSlice, endSlice).map((item, i) => (
               <TableRow className={"border-b border-gray-300"} key={i}>
-                <TableCell className="font-medium py-0 dark:text-white">
+                <TableCell className="font-medium py-4 dark:text-white">
                   {item.start}
                 </TableCell>
                 <TableCell className="font-medium dark:text-white">
@@ -142,19 +151,24 @@ const CustomProfile = () => {
         ) : (
           <TableBody>
             <TableRow>
-              <TableCell className={"text-center py-5 text-gray-500"}>
+              <TableCell
+                colSpan={2}
+                className={"text-center py-10 text-gray-500"}
+              >
                 No rows
               </TableCell>
             </TableRow>
           </TableBody>
         )}
 
-        <TableFooter className={"bg-white dark:bg-black/50 dark:text-white"}>
-          <TableRow className={"border-t border-gray-300"}>
-            <TableCell colSpan={2} className={"flex justify-end"}>
-              <Pagination>
+        <TableFooter
+          className={"bg-white w-full dark:bg-black/50 dark:text-white"}
+        >
+          <TableRow className={"border-t w-full border-gray-200"}>
+            <TableCell colSpan={2} className={"mx-auto"}>
+              <Pagination className={"flex justify-end"}>
                 <PaginationContent>
-                  <PaginationItem>
+                  <PaginationItem className="">
                     {!clearButton ? (
                       <div>0-0 of 0</div>
                     ) : (
@@ -184,7 +198,6 @@ const CustomProfile = () => {
                 </PaginationContent>
               </Pagination>
             </TableCell>
-            <TableCell></TableCell>
           </TableRow>
         </TableFooter>
       </Table>

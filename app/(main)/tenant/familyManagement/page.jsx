@@ -264,26 +264,26 @@ const FamilyCenter = () => {
   };
 
   return (
-    <div className="min-h-145">
+    <div className="mt-6">
       <div>
         {" "}
         <Label
           htmlFor="terms"
           className={
-            "bg-cyan-100 dark:bg-[#1a3952] font-bold text-cyan-500 rounded-md py-5 px-4  max-w-7xl mx-auto"
+            "bg-cyan-100 dark:bg-[#1a3952] text-cyan-400 rounded-md py-5 px-4  max-w-7xl mx-auto"
           }
         >
           In this section, you can add family members, view their information,
           reset passwords and manage their accounts.
         </Label>
-        <div className="flex justify-between mt-5  max-w-7xl mx-auto">
-          <p>Family Center</p>
+        <div className="flex justify-between mt-5 max-w-7xl mx-auto">
+          <p className="text-xl">Family Center</p>
           <Sheet>
             <SheetTrigger asChild>
               <Button
                 variant="outline"
                 className={
-                  "bg-cyan-500 text-white hover:bg-cyan-600 hover:text-white"
+                  "bg-cyan-400 rounded-md text-white hover:bg-cyan-500 hover:cursor-pointer hover:text-white"
                 }
               >
                 + ADD MEMBER
@@ -324,7 +324,7 @@ const FamilyCenter = () => {
                   <SheetClose asChild>
                     <Button
                       type="submit"
-                      className={`bg-cyan-500 hover:bg-cyan-600 ${
+                      className={`bg-cyan-500 rounded-md hover:bg-cyan-600 ${
                         formData.firstName === "" ||
                         formData.lastName === "" ||
                         formData.email === "" ||
@@ -339,7 +339,9 @@ const FamilyCenter = () => {
                   </SheetClose>
 
                   <SheetClose asChild>
-                    <Button variant="outline">Close</Button>
+                    <Button variant="outline" className={"rounded-md"}>
+                      Close
+                    </Button>
                   </SheetClose>
                 </div>
               </SheetFooter>
@@ -347,29 +349,36 @@ const FamilyCenter = () => {
           </Sheet>
         </div>
         {/* {cards} */}
-        <div className="grid grid-cols-3 gap-5 mt-5  max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-5  max-w-7xl mx-auto">
           {tenantData?.data?.map((item, i) => (
-            <Card key={i} className={"w-full border border-gray-200"}>
-              <CardHeader>
+            <Card
+              key={i}
+              className={
+                "w-full p-0 pt-2 border rounded-md shadow-none border-gray-200"
+              }
+            >
+              <CardHeader className={"p-0 pt-2"}>
                 <div className="text-right">
                   {item.primary ? (
-                    <Badge
-                      variant="default"
-                      className="bg-cyan-500 text-white dark:bg-cyan-600"
-                    >
-                      Family Admin
-                    </Badge>
+                    <div className="px-4">
+                      <Badge
+                        variant="default"
+                        className="bg-cyan-500 text-white dark:bg-cyan-600"
+                      >
+                        Family Admin
+                      </Badge>
+                    </div>
                   ) : (
                     <div>
                       <DropdownMenu modal={false}>
                         <DropdownMenuTrigger asChild>
                           <Button
                             variant="outline"
-                            aria-label="Open menu"
-                            size="icon-sm"
-                            className={"border-none cursor-pointer"}
+                            className={
+                              "border-none cursor-pointer shadow-none rounded-full px-0 rotate-90"
+                            }
                           >
-                            <MoreHorizontalIcon />
+                            <MoreHorizontalIcon className="text-gray-500" />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
@@ -380,7 +389,7 @@ const FamilyCenter = () => {
                             <Sheet>
                               <SheetTrigger
                                 className={
-                                  "hover:bg-gray-100 dark:hover:bg-gray-800 text-sm w-full pr-28 py-2 rounded-md"
+                                  "hover:bg-gray-100 pl-4 dark:hover:bg-gray-800 text-sm w-full pr-28 py-2 rounded-md"
                                 }
                                 onClick={() => handleEditButton(item)}
                               >
@@ -438,7 +447,7 @@ const FamilyCenter = () => {
                                     <SheetClose asChild>
                                       <Button
                                         type="submit"
-                                        className={`bg-cyan-500 hover:bg-cyan-600 ${
+                                        className={`bg-cyan-500 rounded-md hover:bg-cyan-600 ${
                                           formData.firstName === "" ||
                                           formData.lastName === "" ||
                                           formData.email === "" ||
@@ -455,7 +464,12 @@ const FamilyCenter = () => {
                                     </SheetClose>
 
                                     <SheetClose asChild>
-                                      <Button variant="outline">Close</Button>
+                                      <Button
+                                        variant="outline"
+                                        className={"rounded-md"}
+                                      >
+                                        Close
+                                      </Button>
                                     </SheetClose>
                                   </div>
                                 </SheetFooter>
@@ -471,7 +485,7 @@ const FamilyCenter = () => {
                                 toast.success("Data Copied");
                               }}
                               className={
-                                "dark:hover:bg-gray-800 hover:bg-gray-100"
+                                "dark:hover:bg-gray-800 hover:bg-gray-100 pl-4"
                               }
                             >
                               Copy
@@ -483,7 +497,7 @@ const FamilyCenter = () => {
                                 <AlertDialogTrigger asChild>
                                   <Button
                                     variant="ghost"
-                                    className={`w-full  ${
+                                    className={`w-full rounded-md  ${
                                       item.active ? "pr-20" : "pr-24"
                                     }`}
                                   >
@@ -608,7 +622,7 @@ const FamilyCenter = () => {
                     </div>
                   )}
                 </div>
-                <div className="flex gap-5 relative">
+                <div className="flex gap-5 px-5 -mt-6 relative">
                   <Avatar className="w-20 h-20">
                     <AvatarImage
                       src={item.url}
@@ -618,17 +632,17 @@ const FamilyCenter = () => {
                   </Avatar>
 
                   {item.active ? (
-                    <div className="w-4 h-4 absolute bottom-0 left-13 rounded-full bg-green-500"></div>
+                    <div className="w-4 h-4 absolute bottom-1 left-20 rounded-full bg-green-500"></div>
                   ) : (
-                    <div className="w-4 h-4 absolute bottom-0 left-13 rounded-full bg-red-500"></div>
+                    <div className="w-4 h-4 absolute bottom-1 left-20 rounded-full bg-red-500"></div>
                   )}
 
                   <div>
-                    <div className="flex gap-2 mt-4">
+                    <div className="flex text-xl gap-2 mt-4">
                       <p>{item.firstName}</p>
                       <p>{item.lastName}</p>
                     </div>
-                    <p>{item.name}</p>
+                    <p className="text-sm text-gray-500">{item.name}</p>
                   </div>
                 </div>
               </CardHeader>
@@ -640,7 +654,7 @@ const FamilyCenter = () => {
                       width="18"
                       height="18"
                     />
-                    <p>{item.email || "---"}</p>
+                    <p className="text-[13px]">{item.email || "---"}</p>
                     <div>
                       {item.emailVerified ? (
                         <Tooltip>
@@ -662,17 +676,19 @@ const FamilyCenter = () => {
                   </div>
                   <div className="flex gap-2">
                     <Icon icon="line-md:phone-call" width="18" height="18" />
-                    <p>{item.phoneNo || "---"}</p>
+                    <p className="text-[13px]">{item.phoneNo || "---"}</p>
                   </div>
-                  <p>
+                  <p className="text-[13px]">
                     Password:{" "}
                     {item.password === "" ? (
-                      <Badge variant="destructive">Locked</Badge>
+                      <Badge variant="destructive" className={"bg-red-400"}>
+                        Locked
+                      </Badge>
                     ) : (
                       item.password
                     )}
                   </p>
-                  <p>
+                  <p className="text-[13px]">
                     Last Updated at:{" "}
                     {new Date(item.updatedAt).toLocaleString("en-US", {
                       month: "short",

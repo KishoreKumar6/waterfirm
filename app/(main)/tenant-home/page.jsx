@@ -166,7 +166,6 @@ const TenantHome = () => {
   // }));
 
   const days = Array.from({ length: 31 }, (_, i) => i + 1);
-  console.log(days, "days");
   const monthData = days.map((day) => {
     const event = month?.events?.find(
       (item) => Number(item.start.slice(8, 10)) === day
@@ -215,7 +214,7 @@ const TenantHome = () => {
   };
 
   return (
-    <div className="">
+    <div className="mt-3 lg:mt-3">
       {/* {Header} */}
 
       {/* {Body} */}
@@ -293,9 +292,9 @@ const TenantHome = () => {
           {/* <div className="border border-gray-200"></div> */}
 
           {/* {right} */}
-          <div className="lg:w-[85%] w-full text-white border mt-5 lg:mt-0 border-gray-200 bg-[#00cfe8] p-5 rounded-md">
+          <div className="lg:w-[85%] w-full text-white border mt-5 pb-6 lg:pb-0 lg:mt-0 border-gray-200 bg-[#00cfe8] lg:p-5 p-3 rounded-md">
             <div className="flex justify-between">
-              <div className="mt-7">
+              <div className="mt-7 lg:mt-4">
                 <p className="text-xl font-semibold">
                   Flat & Floor No: {data?.flatNo}-{data?.floorNo}
                 </p>
@@ -305,7 +304,7 @@ const TenantHome = () => {
               </div>
               <img
                 src="https://development.d2eau5x2ip1t36.amplifyapp.com/images/meter.png"
-                className="w-30 h-30"
+                className="w-30 h-30 -mt-4"
               />
             </div>
             <div className="grid md:grid-cols-1 mt-5 md:mt-0 lg:grid-cols-2 gap-5">
@@ -336,17 +335,17 @@ const TenantHome = () => {
         </div>
 
         {/* {monthly consumption} */}
-        <div className="max-w-7xl mx-auto relative">
+        <div className="max-w-7xl mx-auto relative ">
           <div className=" border border-gray-200 rounded-md">
             <div className="flex justify-between border-b border-gray-200 py-7 px-5">
               <p className="text-xl">Monthly Consumption</p>
             </div>
 
             <div className="px-5 py-3 overflow-auto">
-              <div className="flex justify-between mt-3 min-w-[800px]">
-                <p className="text-xl ">Nov 2025</p>
+              <div className="flex justify-between mt-3 min-w-[800px] scrollbar-thin">
+                <p className="text-[18px] px-1">Nov 2025</p>
                 <div className="flex flex-col gap-0">
-                  <Label htmlFor="date" className="px-1 text-sm text-gray-500">
+                  <Label htmlFor="date" className="px-1 text-xs text-gray-500">
                     Compare with
                   </Label>
                   <div className="flex gap-3">
@@ -355,7 +354,7 @@ const TenantHome = () => {
                         <Button
                           variant="outline"
                           id="date"
-                          className="w-48 justify-between font-normal border border-gray-300"
+                          className="w-48 justify-between font-normal rounded-md border border-gray-300"
                         >
                           {formattedDate || "Select date"}
                           <ChevronDownIcon />
@@ -388,6 +387,7 @@ const TenantHome = () => {
                             weekdays: "hidden",
                             week: "hidden",
                           }}
+                          className={"mt-3 border-none"}
                         />
                       </PopoverContent>
                     </Popover>
@@ -440,13 +440,13 @@ const TenantHome = () => {
 
         {/* {Yearly Consumption} */}
         <div className="max-w-7xl mx-auto overflow-x-auto">
-          <div className="p-4 border border-gray-200 mt-5 rounded-md  min-w-[800px]">
+          <div className=" border border-gray-200 mt-5 pb-3 rounded-md  min-w-[800px]">
             <div className="flex justify-between border-b border-gray-200 pb-3">
-              <p className="text-lg">Yearly Consumption</p>
+              <p className="text-lg px-5 py-3 mt-4">Yearly Consumption</p>
             </div>
             <ChartContainer
               config={chartConfig}
-              className="h-[400px] w-full min-w-[770px]"
+              className="h-[400px] w-full min-w-[770px] px-3"
             >
               <LineChart accessibilityLayer data={yearData}>
                 <XAxis

@@ -7,15 +7,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
@@ -161,12 +153,12 @@ export default function Home() {
     "https://development.d2eau5x2ip1t36.amplifyapp.com/images/apartments.png";
 
   return (
-    <section>
-      <div className="flex w-full items-center px-3">
+    <section className="">
+      <div className="flex w-full items-center md:px-0 px-5">
         {/* {left side} */}
-        <div className="w-full hidden border min-h-screen bg-[#1c2536]  items-center lg:flex justify-center">
+        <div className="w-full hidden font-jakarta-sans! left-login min-h-screen bg-[#1c2536]  items-center lg:flex justify-center">
           <div className="px-15">
-            <h1 className="text-4xl font-bold text-white">
+            <h1 className="text-[33px] font-bold text-white">
               Welcome to TWF: The Water Firm
             </h1>
             <h2 className="text-gray-500 mt-2">
@@ -185,10 +177,10 @@ export default function Home() {
             />
           </div>
         </div>
-        {/* {right side} */}
 
-        <div className="min-h-screen flex items-center justify-center mx-auto bg-white relative">
-          <div className="lg:w-[600px] md:w-[450px] w-full rounded-xl">
+        {/* {right side} */}
+        <div className="min-h-screen py-7 flex flex-col items-center  justify-center mx-auto bg-white relative">
+          <div className="lg:w-[600px] flex flex-col justify-center h-full  grow md:w-[450px] w-full rounded-xl">
             <div className="max-w-[400px] mx-auto">
               <Image
                 src="https://development.d2eau5x2ip1t36.amplifyapp.com/images/thewaterfirm.png"
@@ -272,7 +264,7 @@ export default function Home() {
                   </p>
                   <div className="space-y-4">
                     <div className="relative">
-                      <label className="text-xs font-medium text-gray-500 absolute left-3 bottom-13">
+                      <label className="text-xs font-medium text-gray-500 absolute left-3 bottom-14 lg:bottom-13">
                         Email ID / Mobile No
                       </label>
                       <Input
@@ -285,7 +277,7 @@ export default function Home() {
                     </div>
 
                     <div className="relative">
-                      <label className="text-xs absolute left-3 bottom-13 font-medium text-gray-500">
+                      <label className="text-xs absolute left-3 bottom-14 lg:bottom-13 font-medium text-gray-500">
                         Password
                       </label>
                       <Input
@@ -304,7 +296,7 @@ export default function Home() {
                     </p>
 
                     <Button
-                      className="w-full bg-[#0dcaf0] text-white py-6 rounded-md font-semibold hover:bg-cyan-500 hover:cursor-pointer transition"
+                      className="w-full bg-[#0dcaf0] text-white py-6 rounded-md font-semibold hover:bg-cyan-500 hover:cursor-pointer transition text-center flex justify-center"
                       onClick={handleLogin}
                     >
                       {loading ? <Spinner /> : "LOGIN"}
@@ -316,30 +308,31 @@ export default function Home() {
                 </div>
               )}
             </div>
-            {/* {footer} */}
-            <div className="">
-              <div className="absolute right-0 w-full bottom-7">
-                <div className="mt-6 text-sm text-center text-gray-700">
-                  Current version: 3.3.7
-                </div>
+          </div>
 
-                <div className="mt-1 max-w-3xl lg:max-w-lg  mx-auto text-sm text-center justify-center text-gray-700 flex flex-wrap space-x-2">
-                  <p className="shrink-0">
-                    © 2024 Perisync Technologies Pvt Ltd - All rights reserved.
-                  </p>
-                  <Link href="#" className="hover:underline shrink-0">
-                    | Contact Us |
-                  </Link>
-                  <Link href="#" className="hover:underline">
-                    | Privacy Policy |
-                  </Link>
-                  <Link href="#" className="hover:underline">
-                    | Terms & Conditions |
-                  </Link>
-                  <Link href="#" className="hover:underline">
-                    | Refund Policy |
-                  </Link>
-                </div>
+          {/* {footer} */}
+          <div className="w-full">
+            <div className="">
+              <div className="mt-6 text-[13px] text-center text-gray-500">
+                Current version: 3.3.7
+              </div>
+
+              <div className="mt-1 lg:max-w-xl text-[13px] max-w-full mx-auto text-sm text-center justify-center text-gray-500 flex flex-wrap space-x-2">
+                <p className="">
+                  © 2024 Perisync Technologies Pvt Ltd - All rights reserved.
+                </p>
+                <Link href="#" className="hover:underline shrink-0">
+                  | Contact Us
+                </Link>
+                <Link href="#" className="hover:underline">
+                  | Privacy Policy
+                </Link>
+                <Link href="#" className="hover:underline">
+                  | Terms & Conditions
+                </Link>
+                <Link href="#" className="hover:underline">
+                  | Refund Policy
+                </Link>
               </div>
             </div>
           </div>
