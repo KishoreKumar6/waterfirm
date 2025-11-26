@@ -9,6 +9,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Search } from "lucide-react";
 
 // https://development.d2eau5x2ip1t36.amplifyapp.com/images/pages/header-bg.png
 
@@ -114,37 +115,44 @@ const KnowledgeHub = () => {
   );
 
   return (
-    <div className="">
+    <div className="mt-6">
       <div className="relative w-full max-w-7xl mx-auto">
         <Image
           src="https://development.d2eau5x2ip1t36.amplifyapp.com/images/pages/header-bg.png"
           width={200}
           height={200}
           alt="image"
-          className="w-full"
+          className="w-full h-80 rounded-md"
         />
-        <div className="absolute top-30 w-full flex flex-col items-center gap-4">
+        <div className="absolute top-20 px-7 w-full flex flex-col items-center gap-4">
           <p className="text-center text-2xl">How can we assist you today?</p>
-          <Input
-            className="bg-white w-1/2 mx-auto focus:outline-0 focus:ring-2 focus:ring-cyan-500"
-            placeholder="Search your queries here"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-          <p className="text-gray-500 text-sm">
+          <div className="w-full flex justify-center relative lg:w-1/2 mx-auto">
+            <Input
+              className="bg-white text-md px-8 py-4 focus:outline-0 focus:ring-2 focus:ring-cyan-500"
+              placeholder="Search your queries here"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            <Search
+              className="absolute top-5 lg:top-4.5 left-2 text-gray-400"
+              size={18}
+            />
+          </div>
+
+          <p className="text-gray-500 text-center text-sm">
             Select a category to quickly find the assistance you need.
           </p>
         </div>
       </div>
 
-      <div className="mt-5 flex gap-10 relative max-w-7xl mx-auto">
+      <div className="mt-5 lg:flex gap-10 relative max-w-7xl mx-auto">
         <div>
           {tabs.map((item, i) => (
             <div key={i} onClick={() => setActiveTab(item)}>
               <Button
-                className={`mt-3  ${
+                className={`mt-3 w-full rounded-md hover:cursor-pointer ${
                   activeTab === item
-                    ? "bg-cyan-500 hover:bg-cyan-600 text-white"
+                    ? "bg-cyan-400 hover:bg-cyan-500 text-white"
                     : "bg-white dark:bg-black/50 dark:text-white text-black hover:bg-gray-100"
                 }`}
               >
@@ -157,13 +165,13 @@ const KnowledgeHub = () => {
             width={200}
             height={200}
             alt="image"
-            className="w-60 mt-5"
+            className="w-60 mt-5 hidden lg:block"
           />
         </div>
 
         {/* {activetab} */}
         {activeTab === "USAGE & ANALYTICS" && (
-          <div className="w-full">
+          <div className="w-full mt-5 lg:mt-0">
             <div className="flex gap-4">
               <div className="p-2 bg-cyan-50  rounded-md">
                 <svg
@@ -183,8 +191,10 @@ const KnowledgeHub = () => {
                 </svg>
               </div>
               <div>
-                <p className="font-semibold text-2xl">Usage & Analytics</p>
-                <p className="text-gray-500">
+                <p className="font-semibold text-xl lg:text-2xl">
+                  Usage & Analytics
+                </p>
+                <p className="text-gray-400">
                   Get help with Tracking and Analysis
                 </p>
               </div>
@@ -216,7 +226,7 @@ const KnowledgeHub = () => {
         )}
 
         {activeTab === "BILLING & PAYMENT" && (
-          <div className="w-full">
+          <div className="w-full mt-5 lg:mt-0">
             <div className="flex gap-4">
               <div className="p-2 bg-cyan-50  rounded-md">
                 <svg
@@ -236,7 +246,9 @@ const KnowledgeHub = () => {
                 </svg>
               </div>
               <div>
-                <p className="font-semibold text-2xl">Billing & Payment</p>
+                <p className="font-semibold  text-xl lg:text-2xl">
+                  Billing & Payment
+                </p>
                 <p className="text-gray-500">
                   Get help with Financial Transactions
                 </p>
@@ -270,7 +282,7 @@ const KnowledgeHub = () => {
         )}
 
         {activeTab === "ACCOUNT MANAGEMENT" && (
-          <div className="w-full">
+          <div className="w-full mt-5 lg:mt-0">
             <div className="flex gap-4">
               <div className="p-2 bg-cyan-50  rounded-md">
                 <svg
@@ -290,7 +302,9 @@ const KnowledgeHub = () => {
                 </svg>
               </div>
               <div>
-                <p className="font-semibold text-2xl">Account Management</p>
+                <p className="font-semibold  text-xl lg:text-2xl">
+                  Account Management
+                </p>
                 <p className="text-gray-500">Get help with Managing Accounts</p>
               </div>
             </div>
@@ -322,7 +336,7 @@ const KnowledgeHub = () => {
         )}
 
         {activeTab === "PROFILE & SECURITY" && (
-          <div className="w-full">
+          <div className="w-full mt-5 lg:mt-0">
             <div className="flex gap-4">
               <div className="p-2 bg-cyan-50  rounded-md">
                 <svg
@@ -342,7 +356,9 @@ const KnowledgeHub = () => {
                 </svg>
               </div>
               <div>
-                <p className="font-semibold text-2xl">Profile & Security</p>
+                <p className="font-semibold text-xl lg:text-2xl">
+                  Profile & Security
+                </p>
                 <p className="text-gray-500">
                   Get help with Personal Information and Safety
                 </p>

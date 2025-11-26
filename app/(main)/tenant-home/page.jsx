@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
-import { Bar, BarChart, XAxis, LineChart, Line } from "recharts";
+import { Bar, BarChart, XAxis, LineChart, LabelList, Line } from "recharts";
 import { toast } from "sonner";
 import {
   ChartContainer,
@@ -24,11 +24,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import moment from "moment";
 
 const TenantHome = () => {
   const router = useRouter();
   const [data, setData] = useState(null);
   const [month, setMonth] = useState(null);
+  const [monthState, setMonthState] = useState("");
   const [year, setYear] = useState(null);
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState(undefined);
@@ -67,6 +69,7 @@ const TenantHome = () => {
     fetchData();
   }, []);
 
+  // {monthly}
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -82,15 +85,88 @@ const TenantHome = () => {
             },
           }
         );
-        setMonth(response.data);
+        let prevMonthSeries = response?.data?.events
+          ?.filter((item, idx) => {
+            let d = new Date(item.start);
+
+            console.log(
+              "prev",
+              "start",
+              d.getMonth(),
+              "moment",
+              apiMonth?.split("/")?.[0] - 1
+            );
+            if (d.getMonth() !== Number(apiMonth?.split("/")?.[0]) - 1) {
+              console.log("matched prev");
+              return true;
+            }
+          })
+          .map((it, idx) => {
+            return Number(it.title);
+          });
+        let currMonthSeries = response?.data?.events
+          ?.filter((item, idx) => {
+            let d = new Date(item.start);
+
+            console.log(
+              "curr month prev",
+              "start",
+              d.getMonth(),
+              "moment",
+              apiMonth?.split("/")?.[0] - 1
+            );
+            if (d.getMonth() === Number(apiMonth?.split("/")?.[0]) - 1) {
+              console.log("matched curr");
+              return true;
+            }
+          })
+          .map((it, idx) => {
+            return Number(it.title);
+          });
+        console.log("series: ", prevMonthSeries, currMonthSeries);
+        const maxLength = Math.max(
+          prevMonthSeries.length,
+          currMonthSeries.length
+        );
+        console.log(
+          "prev month",
+          moment.months(Number(apiMonth?.split("/")?.[0]) - 1)
+        );
+        console.log(
+          "prev month",
+          moment.months(Number(formattedStartDate?.split("/")?.[0]) - 1)
+        );
+        const prevMonthName = moment(formattedStartDate, "MM/YYYY").format(
+          "MMMM"
+        );
+        const currMonthName = moment(apiMonth, "MM/YYYY").format("MMMM");
+
+        const mergedChartData = Array.from({ length: maxLength }, (_, i) => {
+          const entry = { start: i + 1 };
+
+          if (prevMonthSeries[i] !== undefined) {
+            entry[prevMonthName] = prevMonthSeries[i];
+          }
+
+          if (currMonthSeries[i] !== undefined) {
+            entry[currMonthName] = currMonthSeries[i];
+          }
+
+          return entry;
+        });
+
+        console.log("merged", mergedChartData);
+
+        setMonth(mergedChartData);
       } catch (err) {
         toast.error("Failed to fetch data");
       }
     };
 
     fetchData();
-  }, [formattedDate, formattedStartDate]);
+  }, [apiMonth, formattedStartDate]);
 
+  // {yearly}
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -126,22 +202,6 @@ const TenantHome = () => {
     },
   };
 
-  // const handleSelect = (newDate) => {
-  //   if (newDate) {
-  //     setDate(newDate);
-  //     const formatted = newDate.toLocaleDateString("en-US", {
-  //       month: "2-digit",
-  //       year: "numeric",
-  //     });
-  //     const uiFormat = newDate.toLocaleDateString("en-US", {
-  //       month: "long",
-  //       year: "numeric",
-  //     });
-  //     setFormattedDate(formatted);
-  //     setOpen(false);
-  //   }
-  // };
-
   const handleSelect = (newDate) => {
     if (!newDate) return;
     const uiFormat = newDate.toLocaleDateString("en-US", {
@@ -159,12 +219,6 @@ const TenantHome = () => {
     handleMonChange(newDate);
   };
 
-  // const monthData = month?.events?.map((item) => ({
-  //   start: item.start.slice(8, 10),
-  //   end: item.end,
-  //   value: Number(item.title),
-  // }));
-
   const days = Array.from({ length: 31 }, (_, i) => i + 1);
   const monthData = days.map((day) => {
     const event = month?.events?.find(
@@ -178,8 +232,21 @@ const TenantHome = () => {
   });
 
   const yearData = year?.events?.PreviousYear?.map((item) => ({
-    start: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-    value: Number(item.title),
+    start: [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ],
+    2024: Number(item.title),
   }));
 
   const handleMonChange = (newMonth) => {
@@ -341,7 +408,7 @@ const TenantHome = () => {
               <p className="text-xl">Monthly Consumption</p>
             </div>
 
-            <div className="px-5 py-3 overflow-auto">
+            <div className="px-5 py-3 pb-4 overflow-auto">
               <div className="flex justify-between mt-3 min-w-[800px] scrollbar-thin">
                 <p className="text-[18px] px-1">Nov 2025</p>
                 <div className="flex flex-col gap-0">
@@ -367,10 +434,13 @@ const TenantHome = () => {
                         <Calendar
                           mode="single"
                           selected={date}
+                          month={monthState}
                           captionLayout="dropdown"
                           onSelect={handleSelect}
                           onMonthChange={(m) => {
+                            setMonthState(m);
                             handleMonChange(m);
+
                             const uiFormat = m.toLocaleDateString("en-US", {
                               month: "long",
                               year: "numeric",
@@ -387,7 +457,7 @@ const TenantHome = () => {
                             weekdays: "hidden",
                             week: "hidden",
                           }}
-                          className={"mt-3 border-none"}
+                          className="mt-3 border-none"
                         />
                       </PopoverContent>
                     </Popover>
@@ -410,17 +480,89 @@ const TenantHome = () => {
 
               <ChartContainer
                 config={chartConfig}
-                className="h-[400px] lg:w-full min-w-[800px]"
+                className="h-[400px] lg:w-full min-w-[900px]"
               >
-                <LineChart accessibilityLayer data={monthData}>
+                <LineChart
+                  accessibilityLayers
+                  data={month}
+                  margin={{ top: 25, right: 25, left: 25, bottom: 30 }}
+                >
                   <XAxis dataKey="start" stroke="#6b7280" />
                   <Line
-                    dataKey="value"
+                    dataKey={moment(formattedStartDate, "MM/YYYY").format(
+                      "MMMM"
+                    )}
+                    type="monotone"
                     fill="var(--color-desktop)"
                     radius={4}
                     strokeWidth={3}
+                    stroke="#00cfe8"
+                    dot={false}
+                  >
+                    <LabelList
+                      position="top"
+                      offset={12}
+                      className="fill-foreground"
+                      fontSize={12}
+                      content={({ x, y, value }) => (
+                        <g>
+                          <rect
+                            x={x - 9}
+                            y={y - 20}
+                            width={20}
+                            height={20}
+                            fill="#00cfe8"
+                            rx={8}
+                          />
+                          <text
+                            x={x + 0}
+                            y={y - 5}
+                            fill="white"
+                            fontSize={12}
+                            textAnchor="middle"
+                          >
+                            {value}
+                          </text>
+                        </g>
+                      )}
+                    />
+                  </Line>
+
+                  <Line
+                    dataKey={moment(apiMonth, "MM/YYYY").format("MMMM")}
+                    type="monotone"
+                    strokeWidth={2}
                     stroke="#f88b05"
-                  />
+                    dot={false}
+                  >
+                    <LabelList
+                      position="top"
+                      offset={12}
+                      className="fill-foreground"
+                      fontSize={12}
+                      content={({ x, y, value }) => (
+                        <g>
+                          <rect
+                            x={x - 15}
+                            y={y - 20}
+                            width={40}
+                            height={20}
+                            fill="orange"
+                            rx={4}
+                          />
+                          <text
+                            x={x + 5}
+                            y={y - 5}
+                            fill="white"
+                            fontSize={12}
+                            textAnchor="middle"
+                          >
+                            {value}
+                          </text>
+                        </g>
+                      )}
+                    />
+                  </Line>
                   <ChartTooltip content={<ChartTooltipContent />} />
                 </LineChart>
               </ChartContainer>
@@ -446,23 +588,51 @@ const TenantHome = () => {
             </div>
             <ChartContainer
               config={chartConfig}
-              className="h-[400px] w-full min-w-[770px] px-3"
+              className="h-[400px] w-full min-w-[770px}"
             >
-              <LineChart accessibilityLayer data={yearData}>
-                <XAxis
-                  dataKey="start"
-                  tickFormatter={(date) =>
-                    new Date(date).toLocaleString("en", { month: "short" })
-                  }
-                  stroke="#6b7280"
-                />
+              <LineChart
+                accessibilityLayer
+                data={yearData}
+                margin={{ top: 25, right: 25, left: 25, bottom: 30 }}
+              >
+                <XAxis dataKey="start" stroke="#6b7280" />
                 <Line
-                  dataKey="value"
+                  dataKey="2024"
                   fill="var(--color-desktop)"
                   radius={4}
+                  type="monotone"
                   strokeWidth={3}
                   stroke="#f88b05"
-                />
+                  dot={false}
+                >
+                  <LabelList
+                    position="top"
+                    offset={12}
+                    className="fill-foreground"
+                    fontSize={12}
+                    content={({ x, y, value }) => (
+                      <g>
+                        <rect
+                          x={x - 15}
+                          y={y - 20}
+                          width={40}
+                          height={20}
+                          fill="orange"
+                          rx={4}
+                        />
+                        <text
+                          x={x + 5}
+                          y={y - 5}
+                          fill="white"
+                          fontSize={12}
+                          textAnchor="middle"
+                        >
+                          {value}
+                        </text>
+                      </g>
+                    )}
+                  />
+                </Line>
 
                 <ChartTooltip content={<ChartTooltipContent />} />
               </LineChart>

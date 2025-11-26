@@ -7,7 +7,17 @@ import axios from "axios";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
@@ -20,6 +30,12 @@ export default function Home() {
   const [otpSet, setOtpSet] = useState(false);
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
+  const [autoGenrate, setAutoGenerate] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [familySize, setFamilySize] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const apiEndpoint = process.env.NEXT_PUBLIC_API_ENDPOINT;
 
   const handleLogin = async () => {
@@ -55,10 +71,16 @@ export default function Home() {
         }
       );
       localStorage.setItem("water-firm", response.headers.at);
+      if (response.data.passwordAutoGenrate) {
+        setAutoGenerate(true);
+        return;
+      }
       toast.success("Login successful!");
       router.push("/tenant-home");
     } catch (error) {
       toast.error("Login failed. Please check your credentials.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -141,6 +163,57 @@ export default function Home() {
       );
 
       toast.success("Login Successfully!...");
+      router.push("/tenant-home");
+    } catch (error) {
+      toast.error("Login failed. Please check your credentials.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLoginPasswordGen = async () => {
+    setLoading(true);
+    if (
+      firstName === "" ||
+      lastName === "" ||
+      familySize === "" ||
+      newPassword === "" ||
+      confirmPassword === ""
+    ) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+
+    const payload = {
+      firstName: firstName,
+      lastName: lastName,
+      password: confirmPassword,
+      familyMembersCount: Number(familySize),
+      deviceInfo: {
+        platform: "web",
+        os: "Linux",
+        browser: "Edge",
+        device: "browser",
+        ipAddress: "106.51.216.16",
+        fbToken: "",
+      },
+    };
+
+    try {
+      const token = localStorage.getItem("water-firm");
+      const response = await axios.post(
+        `${apiEndpoint}/api/v1/acc/consumer/setPassword/login`,
+        payload,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            "X-App-Id": 2,
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      toast.success("Login successful!");
       router.push("/tenant-home");
     } catch (error) {
       toast.error("Login failed. Please check your credentials.");
@@ -259,52 +332,166 @@ export default function Home() {
                 </div>
               ) : (
                 <div>
-                  <p className="text-md text-gray-600 mb-6 mt-2">
-                    Unlock your journey to smarter water usage and much more!
-                  </p>
-                  <div className="space-y-4">
-                    <div className="relative">
-                      <label className="text-xs font-medium text-gray-500 absolute left-3 bottom-14 lg:bottom-13">
-                        Email ID / Mobile No
-                      </label>
-                      <Input
-                        type="email"
-                        value={emailOrMobile}
-                        onChange={(e) => setEmailOrMobile(e.target.value)}
-                        className="mt-1 w-full px-3 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
-                        placeholder="Enter email or mobile"
-                      />
-                    </div>
+                  {autoGenrate ? (
+                    <div>
+                      <div>
+                        <p>
+                          Unlock your journey to smarter water usage and much
+                          more!
+                        </p>
+                      </div>
 
-                    <div className="relative">
-                      <label className="text-xs absolute left-3 bottom-14 lg:bottom-13 font-medium text-gray-500">
-                        Password
-                      </label>
-                      <Input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="mt-1 w-full px-3 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
-                        placeholder="Enter password"
-                      />
-                    </div>
-                    <p
-                      className="text-right text-gray-500 text-sm hover:cursor-pointer"
-                      onClick={() => setOtpLogin(true)}
-                    >
-                      Login via OTP
-                    </p>
+                      <div className="mt-2">
+                        <p className="text-xl text-gray-600">
+                          Complete your profile
+                        </p>
+                        <Input
+                          type="text"
+                          value={firstName}
+                          onChange={(e) => setFirstName(e.target.value)}
+                          className="mt-4 w-full px-3 text-gray-500 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                          placeholder="First Name *"
+                        />
+                        <Input
+                          type="text"
+                          value={lastName}
+                          onChange={(e) => setLastName(e.target.value)}
+                          className="mt-4 w-full px-3 text-gray-500 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                          placeholder="Last Name *"
+                        />
+                        <Input
+                          type="text"
+                          value={familySize}
+                          onChange={(e) => setFamilySize(e.target.value)}
+                          className="mt-3 w-full px-3 text-gray-500 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                          placeholder="Family Size *"
+                        />
+                      </div>
 
-                    <Button
-                      className="w-full bg-[#0dcaf0] text-white py-6 rounded-md font-semibold hover:bg-cyan-500 hover:cursor-pointer transition text-center flex justify-center"
-                      onClick={handleLogin}
-                    >
-                      {loading ? <Spinner /> : "LOGIN"}
-                    </Button>
-                    <p className="text-center text-gray-500 text-sm hover:cursor-pointer">
-                      Forget Password?
-                    </p>
-                  </div>
+                      <div className="mt-3">
+                        <p className="text-gray-600 text-xl">
+                          Set new password
+                        </p>
+                        <Input
+                          type="password"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          className="mt-3 w-full px-3 text-gray-500 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                          placeholder="Enter New Password *"
+                        />
+                        <Input
+                          type="password"
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                          className="mt-3 w-full px-3 text-gray-500 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                          placeholder="Confirm Password *"
+                        />
+                        <Button
+                          className={` w-full flex justify-center mt-5 hover:cursor-pointer rounded-md ${
+                            firstName === "" ||
+                            lastName === "" ||
+                            familySize === "" ||
+                            newPassword === "" ||
+                            confirmPassword === ""
+                              ? "bg-gray-300"
+                              : "bg-cyan-400 hover:bg-cyan-500"
+                          }`}
+                          disabled={
+                            firstName === "" ||
+                            lastName === "" ||
+                            familySize === "" ||
+                            newPassword === "" ||
+                            confirmPassword === ""
+                          }
+                          onClick={() => handleLoginPasswordGen()}
+                        >
+                          CONFIRM
+                        </Button>
+
+                        <div className="mt-4 text-center ">
+                          <AlertDialog>
+                            <AlertDialogTrigger className="hover:cursor-pointer text-gray-500">
+                              Back to Login
+                            </AlertDialogTrigger>
+                            <AlertDialogContent side="top">
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>
+                                  Are you absolutely sure?
+                                </AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  <p>Do you want to leave this page?</p>
+                                  <p>Changes you made may not be saved.</p>
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel className={"rounded-md"}>
+                                  Cancel
+                                </AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={() => setAutoGenerate(false)}
+                                  className={
+                                    "rounded-md hover:cursor-pointer hover:bg-blue-800"
+                                  }
+                                >
+                                  OK
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      <p className="text-md text-gray-600 mb-6 mt-2">
+                        Unlock your journey to smarter water usage and much
+                        more!
+                      </p>
+                      <div className="space-y-4">
+                        <div className="relative">
+                          <label className="text-xs font-medium text-gray-500 absolute left-3 bottom-14 lg:bottom-13">
+                            Email ID / Mobile No
+                          </label>
+                          <Input
+                            type="email"
+                            value={emailOrMobile}
+                            onChange={(e) => setEmailOrMobile(e.target.value)}
+                            className="mt-1 w-full px-3 text-gray-800 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                            placeholder="Enter email or mobile"
+                          />
+                        </div>
+
+                        <div className="relative">
+                          <label className="text-xs absolute left-3 bottom-14 lg:bottom-13 font-medium text-gray-500">
+                            Password
+                          </label>
+                          <Input
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="mt-1 w-full px-3 text-gray-800 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                            placeholder="Enter password"
+                          />
+                        </div>
+                        <p
+                          className="text-right text-gray-500 text-sm hover:cursor-pointer"
+                          onClick={() => setOtpLogin(true)}
+                        >
+                          Login via OTP
+                        </p>
+
+                        <Button
+                          className="w-full bg-[#0dcaf0] text-white py-6 rounded-md font-semibold hover:bg-cyan-500 hover:cursor-pointer transition text-center flex justify-center"
+                          onClick={handleLogin}
+                        >
+                          {loading ? <Spinner /> : "LOGIN"}
+                        </Button>
+                        <p className="text-center text-gray-500 text-sm hover:cursor-pointer">
+                          Forget Password?
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

@@ -36,13 +36,15 @@ const UserNotification = () => {
     fetchData();
   }, [size]);
   return (
-    <div>
+    <div className="max-w-7xl mx-auto w-full">
       <div className="p-4 border border-gray-200 mt-5 rounded-md">
         <div className="flex justify-between border-b border-gray-200 pb-3">
           <p className="">
             Notifications <span className="text-blue-500">{data?.total}</span>
           </p>
-          <Button className="bg-red-600 hover:bg-red-700">CLEAR ALL</Button>
+          <Button className="bg-red-600 hover:bg-red-700 rounded-md">
+            CLEAR ALL
+          </Button>
         </div>
 
         <div>
@@ -73,7 +75,13 @@ const UserNotification = () => {
           }`}
           onClick={() => setSize(size + 10)}
         >
-          <Button>LOAD MORE...</Button>
+          <Button
+            className={
+              "rounded-md bg-cyan-400 hover:bg-cyan-500 hover:cursor-pointer"
+            }
+          >
+            LOAD MORE...
+          </Button>
         </div>
       </div>
     </div>

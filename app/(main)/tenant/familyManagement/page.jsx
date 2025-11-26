@@ -17,7 +17,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { MoreHorizontalIcon, Phone } from "lucide-react";
+import { MoreVerticalIcon, Phone } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,6 +52,8 @@ import {
 } from "@/components/ui/card";
 import { Icon } from "@iconify/react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AlertCircleIcon } from "lucide-react";
 
 const FamilyCenter = () => {
   const [size, setSize] = useState(5);
@@ -199,6 +201,15 @@ const FamilyCenter = () => {
   };
 
   const handleUpdateProfile = async (id) => {
+    if (
+      formData.firstName === "" ||
+      formData.lastName === "" ||
+      formData.email === "" ||
+      formData.contact === ""
+    ) {
+      toast.error("Fill all the field");
+      return;
+    }
     try {
       const token = localStorage.getItem("water-firm");
       const payload = {
@@ -267,7 +278,7 @@ const FamilyCenter = () => {
     <div className="mt-6">
       <div>
         {" "}
-        <Label
+        {/* <Label
           htmlFor="terms"
           className={
             "bg-cyan-100 dark:bg-[#1a3952] text-cyan-400 rounded-md py-5 px-4  max-w-7xl mx-auto"
@@ -275,7 +286,19 @@ const FamilyCenter = () => {
         >
           In this section, you can add family members, view their information,
           reset passwords and manage their accounts.
-        </Label>
+        </Label> */}
+        <Alert
+          className={
+            "bg-cyan-100 dark:bg-[#1a3952] text-cyan-400 rounded-sm py-4 border-none px-4  max-w-7xl mx-auto"
+          }
+        >
+          <AlertCircleIcon />
+          <AlertTitle className={"text-[16px]"}>
+            {" "}
+            In this section, you can add family members, view their information,
+            reset passwords and manage their accounts.
+          </AlertTitle>
+        </Alert>
         <div className="flex justify-between mt-5 max-w-7xl mx-auto">
           <p className="text-xl">Family Center</p>
           <Sheet>
@@ -333,6 +356,12 @@ const FamilyCenter = () => {
                           : ""
                       }`}
                       onClick={() => handleAddProfile()}
+                      disabled={
+                        formData.firstName === "" ||
+                        formData.lastName === "" ||
+                        formData.email === "" ||
+                        formData.contact === ""
+                      }
                     >
                       Submit
                     </Button>
@@ -354,16 +383,16 @@ const FamilyCenter = () => {
             <Card
               key={i}
               className={
-                "w-full p-0 pt-2 border rounded-md shadow-none border-gray-200"
+                "w-full p-0 pt-2 border rounded-md shadow-none border-gray-200 relative"
               }
             >
               <CardHeader className={"p-0 pt-2"}>
                 <div className="text-right">
                   {item.primary ? (
-                    <div className="px-4">
+                    <div className="px-4 absolute right-2 z-100">
                       <Badge
                         variant="default"
-                        className="bg-cyan-500 text-white dark:bg-cyan-600"
+                        className="bg-cyan-400 text-white dark:bg-cyan-500"
                       >
                         Family Admin
                       </Badge>
@@ -372,14 +401,17 @@ const FamilyCenter = () => {
                     <div>
                       <DropdownMenu modal={false}>
                         <DropdownMenuTrigger asChild>
-                          <Button
+                          {/* <Button
                             variant="outline"
                             className={
                               "border-none cursor-pointer shadow-none rounded-full px-0 rotate-90"
                             }
                           >
-                            <MoreHorizontalIcon className="text-gray-500" />
-                          </Button>
+                            <MoreHorizontalIcon className="text-gray-400" />
+                          </Button> */}
+                          <div className="absolute right-2 z-100 px-1 py-1 hover:bg-gray-100 rounded-full hover:cursor-pointer">
+                            <MoreVerticalIcon className="text-gray-400 hover:cursor-pointer" />
+                          </div>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                           className="w-40 border-gray-200"
@@ -458,6 +490,12 @@ const FamilyCenter = () => {
                                         onClick={() =>
                                           handleUpdateProfile(item.id)
                                         }
+                                        disabled={
+                                          formData.firstName === "" ||
+                                          formData.lastName === "" ||
+                                          formData.email === "" ||
+                                          formData.contact === ""
+                                        }
                                       >
                                         Update
                                       </Button>
@@ -514,7 +552,7 @@ const FamilyCenter = () => {
                                     </AlertDialogDescription>
                                   </AlertDialogHeader>
                                   <AlertDialogFooter>
-                                    <AlertDialogCancel>
+                                    <AlertDialogCancel className={"rounded-md"}>
                                       Cancel
                                     </AlertDialogCancel>
                                     <AlertDialogAction
@@ -524,7 +562,7 @@ const FamilyCenter = () => {
                                           item.active
                                         )
                                       }
-                                      className={`text-white hover:text-white ${
+                                      className={`text-white rounded-md hover:text-white ${
                                         item.active
                                           ? "bg-red-500  hover:bg-red-600"
                                           : " bg-green-500 hover:bg-green-600"
@@ -542,7 +580,9 @@ const FamilyCenter = () => {
                                 <AlertDialogTrigger asChild>
                                   <Button
                                     variant="ghost"
-                                    className={"w-full pr-28"}
+                                    className={
+                                      "w-full pr-28 text-red-400  hover:text-red-500 rounded-md"
+                                    }
                                   >
                                     Reset
                                   </Button>
@@ -557,7 +597,7 @@ const FamilyCenter = () => {
                                     </AlertDialogDescription>
                                   </AlertDialogHeader>
                                   <AlertDialogFooter>
-                                    <AlertDialogCancel>
+                                    <AlertDialogCancel className={"rounded-md"}>
                                       Cancel
                                     </AlertDialogCancel>
                                     <AlertDialogAction
@@ -565,7 +605,7 @@ const FamilyCenter = () => {
                                         handleResetProfile(item.id)
                                       }
                                       className={
-                                        "bg-red-500 text-white hover:bg-red-600 hover:text-white"
+                                        "bg-red-500 rounded-md text-white hover:bg-red-600 hover:text-white"
                                       }
                                     >
                                       Reset
@@ -581,7 +621,7 @@ const FamilyCenter = () => {
                                   <Button
                                     variant="none"
                                     className={
-                                      "border-none w-full dark:hover:bg-gray-800 hover:bg-gray-100 pr-27"
+                                      "border-none w-full dark:hover:bg-gray-800 hover:bg-gray-100 pr-27 text-red-400 hover:text-red-500 rounded-md"
                                     }
                                   >
                                     Delete
@@ -599,7 +639,7 @@ const FamilyCenter = () => {
                                     </AlertDialogDescription>
                                   </AlertDialogHeader>
                                   <AlertDialogFooter>
-                                    <AlertDialogCancel>
+                                    <AlertDialogCancel className={"rounded-md"}>
                                       Cancel
                                     </AlertDialogCancel>
                                     <AlertDialogAction
@@ -607,7 +647,7 @@ const FamilyCenter = () => {
                                         handleDeleteProfile(item.id)
                                       }
                                       className={
-                                        "bg-red-500 hover:bg-red-600 text-white"
+                                        "bg-red-500 rounded-md hover:bg-red-600 text-white"
                                       }
                                     >
                                       Delete
@@ -622,7 +662,7 @@ const FamilyCenter = () => {
                     </div>
                   )}
                 </div>
-                <div className="flex gap-5 px-5 -mt-6 relative">
+                <div className="flex gap-5 px-5 mt-3 relative">
                   <Avatar className="w-20 h-20">
                     <AvatarImage
                       src={item.url}

@@ -4,6 +4,7 @@ import { TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import axios from "axios";
 import { Input } from "@/components/ui/input";
+import moment from "moment";
 // import { toast } from "react-toastify";
 import { toast } from "sonner";
 import {
@@ -21,6 +22,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { TriangleAlert } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const Profile = () => {
   const [editing, setEditing] = useState(false);
@@ -170,21 +173,34 @@ const Profile = () => {
   };
 
   return (
-    <div>
+    <div className="">
       <TabsContent value="profile" className="w-full">
         <div className="border border-gray-200 rounded-md w-full py-4">
           <div className=" flex justify-between p-4">
             <h1 className="text-2xl">Personal Details</h1>
             {!editing ? (
-              <Button variant={"ghost"} onClick={() => setEditing(true)}>
+              <Button
+                variant={"ghost"}
+                onClick={() => setEditing(true)}
+                className={"rounded-md"}
+              >
                 Edit
               </Button>
             ) : (
               <div className="flex gap-3">
-                <Button variant="outline" onClick={handleCancelEdit}>
+                <Button
+                  variant="outline"
+                  onClick={handleCancelEdit}
+                  className={"rounded-md"}
+                >
                   Cancel
                 </Button>
-                <Button onClick={() => handleSaveProfile(data.id)}>Save</Button>
+                <Button
+                  onClick={() => handleSaveProfile(data.id)}
+                  className={"bg-green-500 hover:bg-green-600 rounded-md"}
+                >
+                  Save
+                </Button>
               </div>
             )}
           </div>
@@ -266,7 +282,7 @@ const Profile = () => {
                 />
               ) : (
                 <div className="flex gap-3">
-                  <p>{data?.phoneNo || "---"}</p>{" "}
+                  <p className="mt-0.5">{data?.phoneNo || "---"}</p>{" "}
                   {data?.phoneNo === "" ? (
                     ""
                   ) : (
@@ -281,7 +297,7 @@ const Profile = () => {
                           ) : (
                             <Button
                               variant="outline"
-                              className="bg-amber-500 hover:text-white border-none text-white px-4 rounded-3xl hover:bg-amber-600"
+                              className="bg-amber-500 hover:text-white border-none h-8 -mt-3 text-white px-4 rounded-3xl hover:bg-amber-600"
                             >
                               Verify
                             </Button>
@@ -332,6 +348,7 @@ const Profile = () => {
                               <Button
                                 variant="outline"
                                 onClick={() => setOtpStep(false)}
+                                className={"rounded-md"}
                               >
                                 Cancel
                               </Button>
@@ -347,7 +364,7 @@ const Profile = () => {
                             ) : (
                               <Button
                                 type="submit"
-                                className="bg-green-500 hover:bg-green-600"
+                                className="bg-green-500 rounded-md hover:bg-green-600"
                                 onClick={() => handleGetOpt(2)}
                               >
                                 {loading ? "Getting OTP..." : " GET OTP"}
@@ -363,7 +380,7 @@ const Profile = () => {
             </div>
 
             {/* {email id} */}
-            <div>
+            <div className="">
               <div className="flex gap-3">
                 <p className="text-gray-500">Email ID</p>
                 {data?.email === "" ? (
@@ -389,7 +406,7 @@ const Profile = () => {
                   onChange={handleInput}
                 />
               ) : (
-                <div className="flex gap-3">
+                <div className="lg:flex gap-3">
                   <p>{data?.email || "---"}</p>
                   {data?.email === "" ? (
                     ""
@@ -489,33 +506,34 @@ const Profile = () => {
           </div>
         </div>
         <div>
-          <p className="text-amber-500 bg-orange-50 mt-5 rounded-md p-4">
-            Please note that changing your email or phone number will disable
-            two-factor authentication (2FA), and you won't be able to reset your
-            password using the 'forgot password' option.
-          </p>
+          <Alert className="text-amber-500 bg-orange-50 mt-5 rounded-md p-4 border-none">
+            <TriangleAlert />
+            <AlertTitle>
+              {" "}
+              Please note that changing your email or phone number will disable
+              two-factor authentication (2FA), and you won't be able to reset
+              your password using the 'forgot password' option.
+            </AlertTitle>
+          </Alert>
         </div>
         <div className="border border-gray-200 rounded-md w-full py-4 mt-5">
           <div className=" flex justify-between p-4">
             <h1 className="text-2xl">System Information</h1>
           </div>
 
-          <div className="border-t flex gap-5 border-gray-200 p-4">
-            <p className="border w-full border-gray-200 rounded-md p-4">
-              {new Date(data?.updatedAt)
-                .toLocaleString("en-US", {
-                  month: "2-digit",
-                  day: "2-digit",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  hour12: true,
-                })
-                .replace(",", "")}
-            </p>
-            <p className="border border-gray-200  w-full rounded-md p-4">
-              {data?.role === "user" ? "Tenant" : "Admin"}
-            </p>
+          <div className="border-t lg:flex gap-5 border-gray-200 p-4">
+            <div className="lg:w-100 w-full">
+              <p className="text-gray-400 text-xs px-4">Last Updated</p>
+              <p className="border w-full text-gray-400 border-gray-200 rounded-md p-4">
+                {moment(data?.updatedAt).zone(0).format("MM/D/YYYY h:mm A")}
+              </p>
+            </div>
+            <div className="lg:w-100 w-full">
+              <p className="text-gray-400 text-xs px-4">Role</p>
+              <p className="border text-gray-400 border-gray-200  w-full rounded-md p-4">
+                {data?.role === "user" ? "Tenant" : "Admin"}
+              </p>
+            </div>
           </div>
         </div>
       </TabsContent>

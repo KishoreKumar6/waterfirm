@@ -240,7 +240,7 @@ export default function Layout({ children }) {
                     </div>
                   </DropdownMenuTrigger>
 
-                  <DropdownMenuContent className="border-gray-200 w-100 mt-4 mr-40">
+                  <DropdownMenuContent className="px-3 border-gray-200 w-80 mt-5 mr-40">
                     <DropdownMenuLabel>
                       <div className="flex justify-between">
                         <p>Reminder</p>
@@ -261,12 +261,14 @@ export default function Layout({ children }) {
                         </li>
                       </ul>
                     </DropdownMenuItem>
-                    <div
-                      className="flex justify-center mt-2 mb-2"
-                      onClick={() => router.push("/user-profile")}
+                    <DropdownMenuItem
+                      className="text-sm bg-white dark:bg-gray-800"
+                      onSelect={() => router.push("/user-profile")}
                     >
-                      <Button>Verify</Button>
-                    </div>
+                      <Button className="w-full flex justify-center bg-cyan-400 hover:bg-cyan-500 rounded-md">
+                        Verify
+                      </Button>
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
                 <Fullscreen />

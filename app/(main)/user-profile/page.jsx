@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 // import { toast } from "react-toastify";
 import { toast } from "sonner";
+import moment from "moment";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
 import {
@@ -40,6 +41,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Trash2 } from "lucide-react";
 
 const userProfile = () => {
   const [data, setData] = useState(null);
@@ -255,7 +257,7 @@ const userProfile = () => {
   };
 
   return (
-    <div className="w-full mx-auto px-4 lg:px-0">
+    <div className="w-full mx-auto max-w-7xl mt-6 lg:px-0">
       <div className="border border-gray-200 w-full rounded-md">
         <div className="h-50 bg-linear-to-r from-pink-500 via-purple-500 to-blue-500 rounded-t-md"></div>
         <div className="flex px-3">
@@ -270,13 +272,27 @@ const userProfile = () => {
       </div>
 
       <Tabs defaultValue="profile" className="w-full mt-8">
-        <TabsList>
-          <TabsTrigger value="profile">Profile</TabsTrigger>
-          <TabsTrigger value="security">Security</TabsTrigger>
+        <TabsList className={"bg-white"}>
+          <TabsTrigger
+            value="profile"
+            className={
+              "bg-white px-10 rounded-md h-10 text-lg hover:cursor-pointer"
+            }
+          >
+            Profile
+          </TabsTrigger>
+          <TabsTrigger
+            value="security"
+            className={
+              "ml-3 bg-white px-10 rounded-md h-10 text-lg hover:cursor-pointer"
+            }
+          >
+            Security
+          </TabsTrigger>
         </TabsList>
 
         {/* {profile} */}
-        <div>
+        <div className="mt-4">
           <Profile />
         </div>
 
@@ -310,14 +326,14 @@ const userProfile = () => {
 
                 <Button
                   variant="outline"
-                  className="mt-3 mr-3 border border-gray-300 text-gray-500"
+                  className="mt-3 mr-3 rounded-md border border-gray-300 text-gray-500"
                   onClick={handleReset}
                 >
                   RESET
                 </Button>
                 <Button
                   variant="outline"
-                  className={`mt-3 border-none ${
+                  className={`mt-3 border-none rounded-md ${
                     currentPassword === ""
                       ? "bg-gray-200"
                       : "bg-cyan-400 text-white"
@@ -433,7 +449,7 @@ const userProfile = () => {
                       ) : (
                         <Button
                           variant="outline"
-                          className="bg-cyan-400 mt-4 hover:text-white border-none text-white px-4 rounded-md hover:bg-cyan-500"
+                          className="bg-cyan-400 mt-4 w-74 hover:text-white border-none text-white px-2 rounded-md hover:bg-cyan-500"
                         >
                           ENABLE TWO-FACTOR AUTHENTICATION
                         </Button>
@@ -535,7 +551,7 @@ const userProfile = () => {
               </div> */}
 
               <AlertDialog>
-                <AlertDialogTrigger className="bg-red-600 hover:cursor-pointer hover:bg-red-700 text-white px-2 py-1 rounded-md">
+                <AlertDialogTrigger className="bg-red-400 hover:cursor-pointer text-sm hover:bg-red-500 text-white px-4 py-1 rounded-md">
                   KILL ALL SESSIONS
                 </AlertDialogTrigger>
                 <AlertDialogContent>
@@ -549,16 +565,20 @@ const userProfile = () => {
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => handleDelete(data?.id)}>
-                      Continue
+                    <AlertDialogCancel className={"rounded-md"}>
+                      Cancel
+                    </AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => handleDelete(data?.id)}
+                      className={"bg-red-400 hover:bg-red-500 rounded-md"}
+                    >
+                      Delete
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
             </div>
-            <Table className="">
-              <TableCaption>A list of your recent invoices.</TableCaption>
+            <Table className="w-full">
               <TableHeader>
                 <TableRow className="border-b border-gray-200">
                   <TableHead className="w-[100px]">NAME</TableHead>
@@ -574,8 +594,12 @@ const userProfile = () => {
                       <p>
                         <span>{item.os}-</span>
                         {item.browser}{" "}
-                        <Badge className="bg-green-500 text-white">
-                          {item.current === "true" ? "Current" : "Not current"}
+                        <Badge
+                          className={`text-white ${
+                            item.current ? "bg-green-500" : "bg-white"
+                          }`}
+                        >
+                          {item.current ? "Current" : ""}
                         </Badge>
                       </p>
                     </TableCell>
@@ -584,20 +608,15 @@ const userProfile = () => {
                       {item.state}, <span>{item.country}</span>
                     </TableCell>
                     <TableCell>
-                      {new Date(item.createdAt).toLocaleString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                        hour: "numeric",
-                        minute: "2-digit",
-                        hour12: true,
-                      })}
+                      {moment(item.createdAt)
+                        .zone(0)
+                        .format("MMM D, YYYY h:mm A")}
                     </TableCell>
 
                     <TableCell className="text-right cursor-pointer">
                       <AlertDialog>
-                        <AlertDialogTrigger className="bg-red-600 hover:cursor-pointer hover:bg-red-700 text-white px-2 py-1 rounded-md">
-                          Delete
+                        <AlertDialogTrigger className=" hover:cursor-pointer  text-white px-2 py-1 rounded-md">
+                          <Trash2 className="text-red-400" size={18} />
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
@@ -611,11 +630,16 @@ const userProfile = () => {
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogCancel className={"rounded-md"}>
+                              Cancel
+                            </AlertDialogCancel>
                             <AlertDialogAction
                               onClick={() => handleOneDelete(item.id, data.id)}
+                              className={
+                                "bg-red-400 hover:bg-red-500 rounded-md"
+                              }
                             >
-                              Continue
+                              Delete
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>

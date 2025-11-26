@@ -9,7 +9,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { Bar, BarChart, LineChart, Line, XAxis } from "recharts";
+import { Bar, BarChart, LineChart, LabelList, Line, XAxis } from "recharts";
 import { Icon } from "@iconify/react";
 import CustomCalender from "@/components/CustomCalender";
 import {
@@ -26,6 +26,15 @@ import {
   SelectValue,
   SelectLabel,
 } from "@/components/ui/select";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 const Page = () => {
   const [date, setDate] = useState(new Date());
@@ -167,12 +176,25 @@ const Page = () => {
   const monthStart = monthData?.events?.map((item) => ({
     start: item.start,
     end: item.end,
-    value: Number(item.title),
+    consumption: Number(item.title),
   }));
 
   const yearStart = yearData?.events?.map((item) => ({
-    start: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
-    value: Number(item.title),
+    start: [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "July",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ],
+    consumption: Number(item.title),
   }));
 
   const monthForYear = [
@@ -481,6 +503,20 @@ const Page = () => {
   //     </Tabs>
   //   </div>
   // );
+  const monthName = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
 
   return (
     <div className="w-full mt-6 max-w-7xl min-h-150 mx-auto overflow-auto border border-gray-200 p-7 rounded-md">
@@ -640,22 +676,29 @@ const Page = () => {
             <TabsContent value="barchart" className="w-full">
               <ChartContainer
                 config={chartConfig}
-                className=" w-full h-[400px] border border-gray-200"
+                className="w-full h-[400px] border border-gray-200"
               >
-                <BarChart accessibilityLayer data={monthStart}>
+                <BarChart
+                  accessibilityLayer
+                  data={monthStart}
+                  margin={{ top: 20, right: 30, left: 30, bottom: 60 }}
+                >
                   <XAxis
                     dataKey="start"
-                    // tickFormatter={(date) =>
-                    //   new Date(date).toLocaleString("en", { month: "short" })
-                    // }
                     stroke="#6b7280"
+                    angle={-45}
+                    textAnchor="end"
+                    dy={20}
                   />
-                  <Bar
-                    dataKey="value"
-                    fill="#22d3ee"
-                    radius={4}
-                    className="w-full"
-                  />
+                  <Bar dataKey="consumption" fill="#22d3ee" radius={4}>
+                    <LabelList
+                      dataKey="consumption"
+                      position="top"
+                      offset={12}
+                      className="fill-foreground"
+                      fontSize={12}
+                    />
+                  </Bar>
                   <ChartTooltip content={<ChartTooltipContent />} />
                 </BarChart>
               </ChartContainer>
@@ -663,34 +706,36 @@ const Page = () => {
 
             {/* {linechart} */}
             <TabsContent value="lineChart" className="w-full">
-              {/* <Calendar
-                  fromYear={2020}
-                  toYear={2030}
-                  selected={date}
-                  onSelect={setDate}
-                  classNames={{
-                    table: "hidden",
-                    weekdays: "hidden",
-                    week: "hidden",
-                  }}
-                  onMonthChange={(m) => {
-                    handleMonChange(m);
-                  }}
-                  className={"absolute bottom-105"}
-                /> */}
               <ChartContainer
                 config={chartConfig}
                 className="h-[400px] w-full border border-gray-200"
               >
-                <LineChart accessibilityLayer data={monthStart}>
-                  <XAxis dataKey="start" stroke="#6b7280" />
+                <LineChart
+                  accessibilityLayer
+                  data={monthStart}
+                  margin={{ top: 25, right: 30, left: 50, bottom: 60 }}
+                >
+                  <XAxis
+                    dataKey="start"
+                    stroke="#6b7280"
+                    angle={-45}
+                    textAnchor="end"
+                  />
                   <Line
-                    dataKey="value"
+                    dataKey="consumption"
                     fill="#00ffeb"
                     strokeWidth={2}
                     radius={4}
                     stroke="#00cfe8"
-                  />
+                  >
+                    <LabelList
+                      dataKey="consumption"
+                      position="top"
+                      offset={12}
+                      className="fill-foreground"
+                      fontSize={12}
+                    />
+                  </Line>
                   <ChartTooltip content={<ChartTooltipContent />} />
                 </LineChart>
               </ChartContainer>
@@ -799,25 +844,75 @@ const Page = () => {
 
             {/* {calendar} */}
             {!showCustomTab && (
-              <TabsContent value="calendar" className="mt-18">
+              // <TabsContent value="calendar" className="mt-18">
+              //   <div className=" w-full relative">
+              //     {yearData?.events === null ? (
+              //       "No Events In This Year"
+              //     ) : (
+              //       <div className="grid grid-cols-4 border border-gray-200 h-full">
+              //         {yearData?.events?.map((item, i) => (
+              //           <div
+              //             key={i}
+              //             className="border border-gray-300 w-full text-center p-5"
+              //           >
+              //             <p>{item.start}</p>
+              //             <p className="bg-cyan-500 text-white mt-4">
+              //               {item.title} L
+              //             </p>
+              //           </div>
+              //         ))}
+              //       </div>
+              //     )}
+              //   </div>
+              // </TabsContent>
+              <TabsContent value="calendar" className="mt-5 relative">
                 <div className=" w-full relative">
-                  {yearData?.events === null ? (
-                    "No Events In This Year"
-                  ) : (
-                    <div className="grid grid-cols-4 border border-gray-200 h-full">
-                      {yearData?.events?.map((item, i) => (
-                        <div
+                  <div>
+                    <div className="grid grid-cols-4 border border-gray-200 h-full ">
+                      {/* {yearData?.events?.map((item, i) => (
+                        <Card
                           key={i}
-                          className="border border-gray-300 w-full text-center p-5"
+                          className={
+                            "border border-gray-200 rounded-none shadow-none"
+                          }
                         >
-                          <p>{item.start}</p>
-                          <p className="bg-cyan-500 text-white mt-4">
+                          <div className=" border-gray-300 w-full text-center p-5">
+                            <CardDescription>
+                              <p>{item.start}</p>
+                            </CardDescription>
+                            <CardContent>
+                              <p className="bg-cyan-500 text-white mt-4">
+                                {item.title} L
+                              </p>
+                            </CardContent>
+                          </div>
+                        </Card>
+                      ))} */}
+                      {monthName?.map((item, i) => (
+                        <div>
+                          <Card
+                            key={i}
+                            className={
+                              "border-r rounded-none shadow-none px-2 h-25"
+                            }
+                          >
+                            <CardDescription className={"text-black"}>
+                              <p>{item}</p>
+                            </CardDescription>
+                          </Card>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-4 absolute w-full top-0 mt-0 left-3">
+                      {yearData?.events?.map((item, i) => (
+                        <div key={i} className="h-24">
+                          <p className="bg-cyan-500 text-white w-[90%] py-1 text-sm px-4 rounded mt-14">
                             {item.title} L
                           </p>
                         </div>
                       ))}
                     </div>
-                  )}
+                  </div>
                 </div>
               </TabsContent>
             )}
@@ -825,20 +920,26 @@ const Page = () => {
             {/* {BarChart} */}
             <TabsContent value="barChart" className="w-full border px-3 mt-3">
               <ChartContainer config={chartConfig} className="w-full h-[400px]">
-                <BarChart accessibilityLayer data={yearStart}>
-                  <XAxis
-                    dataKey="start"
-                    tickFormatter={(date) =>
-                      new Date(date).toLocaleString("en", { month: "short" })
-                    }
-                    stroke="#6b7280"
-                  />
+                <BarChart
+                  accessibilityLayer
+                  data={yearStart}
+                  margin={{ top: 25, right: 30, left: 25, bottom: 60 }}
+                >
+                  <XAxis dataKey="start" stroke="#6b7280" />
                   <Bar
-                    dataKey="value"
+                    dataKey="consumption"
                     fill="#22d3ee"
                     radius={4}
                     className="w-full"
-                  />
+                  >
+                    <LabelList
+                      dataKey="consumption"
+                      position="top"
+                      offset={12}
+                      className="fill-foreground"
+                      fontSize={12}
+                    />
+                  </Bar>
                   <ChartTooltip content={<ChartTooltipContent />} />
                 </BarChart>
               </ChartContainer>
@@ -850,21 +951,27 @@ const Page = () => {
                 config={chartConfig}
                 className=" h-[400px] w-full"
               >
-                <LineChart accessibilityLayer data={yearStart}>
-                  <XAxis
-                    dataKey="start"
-                    tickFormatter={(date) =>
-                      new Date(date).toLocaleString("en", { month: "short" })
-                    }
-                    stroke="#6b7280"
-                  />
+                <LineChart
+                  accessibilityLayer
+                  data={yearStart}
+                  margin={{ top: 25, right: 30, left: 25, bottom: 60 }}
+                >
+                  <XAxis dataKey="start" stroke="#6b7280" />
                   <Line
-                    dataKey="value"
+                    dataKey="consumption"
                     fill="#00ffeb"
                     strokeWidth={2}
                     radius={4}
                     stroke="#00cfe8"
-                  />
+                  >
+                    <LabelList
+                      dataKey="consumption"
+                      position="top"
+                      offset={12}
+                      className="fill-foreground"
+                      fontSize={12}
+                    />
+                  </Line>
                   <ChartTooltip content={<ChartTooltipContent />} />
                 </LineChart>
               </ChartContainer>
