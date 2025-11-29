@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import axios from "axios";
 import { Input } from "@/components/ui/input";
 import moment from "moment";
-// import { toast } from "react-toastify";
 import { toast } from "sonner";
 import {
   Tooltip,
@@ -23,7 +22,9 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { TriangleAlert } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertTitle } from "@/components/ui/alert";
+import { UserPen } from "lucide-react";
+import { getHeaders, TOKEN_KEY } from "@/utils/constants";
 
 const Profile = () => {
   const [editing, setEditing] = useState(false);
@@ -34,7 +35,6 @@ const Profile = () => {
   const [otp, setOtp] = useState("");
   const [flagNo, setFlagNo] = useState(null);
   const [uniqueId, setUniqueId] = useState(null);
-  console.log(uniqueId, "uni");
 
   const [formData, setFormData] = useState({
     username: data?.name,
@@ -47,16 +47,12 @@ const Profile = () => {
 
   const fetchData = async () => {
     try {
-      const token = localStorage.getItem("water-firm");
+      const token = localStorage.getItem(TOKEN_KEY);
 
       const response = await axios.get(
         "https://twfroute.perisync.work/api/v1/acc/profile",
         {
-          headers: {
-            "Content-Type": "application/json",
-            "X-App-Id": 2,
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getHeaders(token),
         }
       );
       setData(response.data);
@@ -85,7 +81,7 @@ const Profile = () => {
 
   const handleSaveProfile = async (id) => {
     try {
-      const token = localStorage.getItem("water-firm");
+      const token = localStorage.getItem(TOKEN_KEY);
 
       await axios.put(
         "https://twfroute.perisync.work/api/v1/acc/profile/consumer/update",
@@ -99,15 +95,10 @@ const Profile = () => {
           id: id,
         },
         {
-          headers: {
-            "Content-Type": "application/json",
-            "X-App-Id": 2,
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getHeaders(token),
         }
       );
       fetchData();
-      // toast.success("Profile updated successfully!");
       toast.success("Profile updated successfully!");
       setEditing(false);
     } catch (error) {
@@ -115,24 +106,20 @@ const Profile = () => {
     }
   };
 
-  const handleInput = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  const handleInput = (key, value) => {
+    setFormData({ ...formData, [key]: value });
   };
 
   const handleGetOpt = async (flagNo) => {
     setFlagNo(flagNo);
     setLoading(true);
     try {
-      const token = localStorage.getItem("water-firm");
+      const token = localStorage.getItem(TOKEN_KEY);
 
       const response = await axios.get(
         `https://twfroute.perisync.work/api/v1/acc/profile/toggleEmailMobile?flag=${flagNo}`,
         {
-          headers: {
-            "Content-Type": "application/json",
-            "X-App-Id": 2,
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getHeaders(token),
         }
       );
       setOtpStep(true);
@@ -147,7 +134,7 @@ const Profile = () => {
 
   const handleVerifyOtp = async (flagNo) => {
     try {
-      const token = localStorage.getItem("water-firm");
+      const token = localStorage.getItem(TOKEN_KEY);
 
       await axios.put(
         "https://twfroute.perisync.work/api/v1/acc/profile/verifyEmailMobile",
@@ -157,11 +144,7 @@ const Profile = () => {
           uniqueId: uniqueId,
         },
         {
-          headers: {
-            "Content-Type": "application/json",
-            "X-App-Id": 2,
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getHeaders(token),
         }
       );
       fetchData();
@@ -173,17 +156,18 @@ const Profile = () => {
   };
 
   return (
-    <div className="">
+    <div>
       <TabsContent value="profile" className="w-full">
         <div className="border border-gray-200 rounded-md w-full py-4">
-          <div className=" flex justify-between p-4">
-            <h1 className="text-2xl">Personal Details</h1>
+          <div className=" flex justify-between px-7 py-4 ">
+            <h1 className="text-xl">Personal Details</h1>
             {!editing ? (
               <Button
                 variant={"ghost"}
                 onClick={() => setEditing(true)}
-                className={"rounded-md"}
+                className={"rounded-md text-gray-600 hover:cursor-pointer"}
               >
+                <UserPen className="px-0.5" />
                 Edit
               </Button>
             ) : (
@@ -204,14 +188,13 @@ const Profile = () => {
               </div>
             )}
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:grid-cols-3 p-4 border-t border-gray-200">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:grid-cols-3 p-7 border-t border-gray-200">
             <div>
               <p className="text-gray-500">Username</p>
               {editing ? (
                 <Input
-                  name="username"
                   value={formData?.username}
-                  onChange={() => handleInput}
+                  onChange={(e) => handleInput("username", e.target.value)}
                 />
               ) : (
                 <p>{data?.name}</p>
@@ -221,9 +204,8 @@ const Profile = () => {
               <p className="text-gray-500">First Name</p>
               {editing ? (
                 <Input
-                  name="firstName"
                   value={formData?.firstName}
-                  onChange={handleInput}
+                  onChange={(e) => handleInput("firstName", e.target.value)}
                 />
               ) : (
                 <p>{data?.firstName}</p>
@@ -235,7 +217,7 @@ const Profile = () => {
                 <Input
                   name="lastName"
                   value={formData.lastName}
-                  onChange={handleInput}
+                  onChange={(e) => handleInput("lastName", e.target.value)}
                 />
               ) : (
                 <p>{data?.lastName}</p>
@@ -247,7 +229,7 @@ const Profile = () => {
                 <Input
                   name="familySize"
                   value={formData.familySize}
-                  onChange={handleInput}
+                  onChange={(e) => handleInput("familySize", e.target.value)}
                 />
               ) : (
                 <p>{data?.familyParticipants}</p>
@@ -278,14 +260,12 @@ const Profile = () => {
                 <Input
                   name="phoneNo"
                   value={formData.phoneNo}
-                  onChange={handleInput}
+                  onChange={(e) => handleInput("phoneNo", e.target.value)}
                 />
               ) : (
                 <div className="flex gap-3">
                   <p className="mt-0.5">{data?.phoneNo || "---"}</p>{" "}
-                  {data?.phoneNo === "" ? (
-                    ""
-                  ) : (
+                  {data?.phoneNo ? (
                     <Dialog>
                       <form>
                         <DialogTrigger asChild>
@@ -297,7 +277,7 @@ const Profile = () => {
                           ) : (
                             <Button
                               variant="outline"
-                              className="bg-amber-500 hover:text-white border-none h-8 -mt-3 text-white px-4 rounded-3xl hover:bg-amber-600"
+                              className="bg-amber-500 hover:text-white border-none h-8 -mt-3 text-white px-3 rounded-3xl hover:bg-amber-600 hover:cursor-pointer"
                             >
                               Verify
                             </Button>
@@ -374,16 +354,20 @@ const Profile = () => {
                         </DialogContent>
                       </form>
                     </Dialog>
+                  ) : (
+                    ""
                   )}
                 </div>
               )}
             </div>
 
             {/* {email id} */}
-            <div className="">
+            <div>
               <div className="flex gap-3">
                 <p className="text-gray-500">Email ID</p>
-                {data?.email === "" ? (
+                {data?.email ? (
+                  ""
+                ) : (
                   <Tooltip>
                     <TooltipTrigger>
                       <img
@@ -395,22 +379,18 @@ const Profile = () => {
                       <p>Please Add Email Id</p>
                     </TooltipContent>
                   </Tooltip>
-                ) : (
-                  ""
                 )}
               </div>
               {editing ? (
                 <Input
                   name="email"
                   value={formData?.email}
-                  onChange={handleInput}
+                  onChange={(e) => handleInput("email", e.target.value)}
                 />
               ) : (
                 <div className="lg:flex gap-3">
                   <p>{data?.email || "---"}</p>
-                  {data?.email === "" ? (
-                    ""
-                  ) : (
+                  {data?.email ? (
                     <Dialog>
                       <form>
                         <DialogTrigger asChild>
@@ -418,9 +398,9 @@ const Profile = () => {
                             <div className="flex gap-3 mt-1">
                               <img
                                 src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjMDBmZjA4IiBkPSJtMjMgMTJsLTIuNDQtMi43OGwuMzQtMy42OGwtMy42MS0uODJsLTEuODktMy4xOEwxMiAzTDguNiAxLjU0TDYuNzEgNC43MmwtMy42MS44MWwuMzQgMy42OEwxIDEybDIuNDQgMi43OGwtLjM0IDMuNjlsMy42MS44MmwxLjg5IDMuMThMMTIgMjFsMy40IDEuNDZsMS44OS0zLjE4bDMuNjEtLjgybC0uMzQtMy42OHptLTEzIDVsLTQtNGwxLjQxLTEuNDFMMTAgMTQuMTdsNi41OS02LjU5TDE4IDl6Ii8+PC9zdmc+"
-                                className="w-4"
+                                className="w-5"
                               />
-                              <p className="text-xs">Verified</p>
+                              <p className="text-xs mt-0.5">Verified</p>
                             </div>
                           ) : (
                             <Button
@@ -499,6 +479,8 @@ const Profile = () => {
                         </DialogContent>
                       </form>
                     </Dialog>
+                  ) : (
+                    ""
                   )}
                 </div>
               )}
@@ -506,9 +488,9 @@ const Profile = () => {
           </div>
         </div>
         <div>
-          <Alert className="text-amber-500 bg-orange-50 mt-5 rounded-md p-4 border-none">
+          <Alert className="text-orange-400 bg-orange-100 mt-5 rounded-md p-4 border-none">
             <TriangleAlert />
-            <AlertTitle>
+            <AlertTitle className={"text-[16px]"}>
               {" "}
               Please note that changing your email or phone number will disable
               two-factor authentication (2FA), and you won't be able to reset
@@ -516,12 +498,12 @@ const Profile = () => {
             </AlertTitle>
           </Alert>
         </div>
-        <div className="border border-gray-200 rounded-md w-full py-4 mt-5">
-          <div className=" flex justify-between p-4">
-            <h1 className="text-2xl">System Information</h1>
+        <div className="border border-gray-200 rounded-md w-full mt-5">
+          <div className="px-7 py-6">
+            <h1 className="text-xl">System Information</h1>
           </div>
 
-          <div className="border-t lg:flex gap-5 border-gray-200 p-4">
+          <div className="border-t lg:flex gap-5 border-gray-200 p-7">
             <div className="lg:w-100 w-full">
               <p className="text-gray-400 text-xs px-4">Last Updated</p>
               <p className="border w-full text-gray-400 border-gray-200 rounded-md p-4">

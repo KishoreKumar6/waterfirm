@@ -5,21 +5,28 @@ import Image from "next/image";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-// import { toast } from "react-toastify";
 import { toast } from "sonner";
 import moment from "moment";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
+import { FloatingInput, FloatingLabel } from "@/components/floatingLabel";
+import { ChevronLeft, ChevronRight, LockKeyhole } from "lucide-react";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
+  TableFooter,
 } from "@/components/ui/table";
 import Profile from "@/pages/Profile";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -40,35 +47,42 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Trash2 } from "lucide-react";
+import { Trash2, BriefcaseBusiness, CircleUser } from "lucide-react";
+import { TOKEN_KEY, getHeaders } from "@/utils/constants";
 
 const userProfile = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [otpStep, setOtpStep] = useState(false);
-  const [otp, setOtp] = useState("");
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [authPassword, setAuthPassword] = useState("");
   const [uniqueId, setUniqueId] = useState(null);
   const router = useRouter();
+  const [size, setSize] = useState(5);
   const [table, setTable] = useState(null);
+  const [formData, setFormData] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+    authPassword: "",
+    otp: "",
+  });
+  console.log(formData, "inp");
+
+  const handleChange = (key, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
 
   const fetchData = async () => {
     try {
-      const token = localStorage.getItem("water-firm");
+      const token = localStorage.getItem(TOKEN_KEY);
 
       const response = await axios.get(
         "https://twfroute.perisync.work/api/v1/acc/profile",
         {
-          headers: {
-            "Content-Type": "application/json",
-            "X-App-Id": 2,
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getHeaders(token),
         }
       );
       setData(response.data);
@@ -84,57 +98,53 @@ const userProfile = () => {
   }, []);
 
   const handleSave = async () => {
-    if (newPassword !== confirmPassword) {
+    if (formData.newPassword !== formData.confirmPassword) {
       toast.error("New password does not match the confirm password");
       return;
     }
 
     try {
-      const token = localStorage.getItem("water-firm");
+      const token = localStorage.getItem(TOKEN_KEY);
 
       const payload = {
-        oldPassword: currentPassword,
-        newPassword: newPassword,
+        oldPassword: formData.currentPassword,
+        newPassword: formData.newPassword,
       };
 
       const response = await axios.put(
         "https://twfroute.perisync.work/api/v1/acc/profile/resetPassword",
         payload,
         {
-          headers: {
-            "Content-Type": "application/json",
-            "X-App-Id": 2,
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getHeaders(token),
         }
       );
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
+
+      setFormData("");
       toast.success("Password Updated successful!");
     } catch (error) {
       toast.error("Something went wrong.");
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleReset = () => {
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
+    setFormData((prev) => ({
+      ...prev,
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    }));
   };
 
   const handleDelete = async (id) => {
     try {
-      const token = localStorage.getItem("water-firm");
+      const token = localStorage.getItem(TOKEN_KEY);
 
       const response = await axios.delete(
         `https://twfroute.perisync.work/api/v1/acc/consumer/sessionDelete?sessionId=&userId=${id}`,
         {
-          headers: {
-            "Content-Type": "application/json",
-            "X-App-Id": 2,
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getHeaders(token),
         }
       );
 
@@ -143,21 +153,19 @@ const userProfile = () => {
       toast.success("Session Killed successful!");
     } catch (error) {
       toast.error("Kill Failed");
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleOneDelete = async (id, dataId) => {
     try {
-      const token = localStorage.getItem("water-firm");
+      const token = localStorage.getItem(TOKEN_KEY);
 
       const response = await axios.delete(
         `https://twfroute.perisync.work/api/v1/acc/consumer/sessionDelete?sessionId=${id}&userId=${dataId}`,
         {
-          headers: {
-            "Content-Type": "application/json",
-            "X-App-Id": 2,
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getHeaders(token),
         }
       );
 
@@ -166,22 +174,20 @@ const userProfile = () => {
       toast.success("Session Killed successful!");
     } catch (error) {
       toast.error("Kill Failed");
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const token = localStorage.getItem("water-firm");
+        const token = localStorage.getItem(TOKEN_KEY);
 
         const response = await axios.get(
           "https://twfroute.perisync.work/api/v1/acc/consumer/sessionData?userId=2&page=1&size=5",
           {
-            headers: {
-              "Content-Type": "application/json",
-              "X-App-Id": 2,
-              Authorization: `Bearer ${token}`,
-            },
+            headers: getHeaders(token),
           }
         );
         setTable(response.data);
@@ -199,25 +205,21 @@ const userProfile = () => {
     setLoading(true);
     try {
       const mfaStatus = !mfa;
-      const token = localStorage.getItem("water-firm");
+      const token = localStorage.getItem(TOKEN_KEY);
 
       const response = await axios.post(
         `https://twfroute.perisync.work/api/v1/acc/profile/2fa/toggle`,
         {
-          password: authPassword,
+          password: formData.authPassword,
           status: mfaStatus,
         },
         {
-          headers: {
-            "Content-Type": "application/json",
-            "X-App-Id": 2,
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getHeaders(token),
         }
       );
       setOtpStep(true);
       if (
-        mfaStatus === true
+        mfaStatus
           ? toast.success("OTP Sent Successfully!...")
           : toast.success("Disabled successfully!...")
       )
@@ -232,7 +234,7 @@ const userProfile = () => {
 
   const handleVerifyOtp = async () => {
     try {
-      const token = localStorage.getItem("water-firm");
+      const token = localStorage.getItem(TOKEN_KEY);
 
       await axios.put(
         "https://twfroute.perisync.work/api/v1/acc/profile/2fa/otpVerify",
@@ -241,11 +243,7 @@ const userProfile = () => {
           ids: uniqueId,
         },
         {
-          headers: {
-            "Content-Type": "application/json",
-            "X-App-Id": 2,
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getHeaders(token),
         }
       );
       fetchData();
@@ -253,6 +251,8 @@ const userProfile = () => {
       setIsEditing(false);
     } catch (error) {
       toast.error("Failed to Verify!");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -260,34 +260,51 @@ const userProfile = () => {
     <div className="w-full mx-auto max-w-7xl mt-6 lg:px-0">
       <div className="border border-gray-200 w-full rounded-md">
         <div className="h-50 bg-linear-to-r from-pink-500 via-purple-500 to-blue-500 rounded-t-md"></div>
-        <div className="flex px-3">
-          {/* <Image src={data.url} width={100} height={100} alt="image" /> */}
+        <div className="flex px-3 gap-15 py-3">
+          <Image
+            src="https://development.d2eau5x2ip1t36.amplifyapp.com/images/apartments.pn"
+            width={50}
+            height={24}
+            alt="profile picture"
+          />
           <div className="py-3">
-            <p className="text-lg">
+            <p className="text-xl">
               {data?.firstName} <span>{data?.lastName}</span>
             </p>
-            <p className="text-gray-500 text-md">{data?.name}</p>
+            <div className="text-gray-500 flex gap-2 mt-2">
+              {" "}
+              <BriefcaseBusiness size={18} className="mt-0.5" />
+              <p className="text-gray-500 text-md">{data?.email}</p>
+            </div>
           </div>
         </div>
       </div>
 
-      <Tabs defaultValue="profile" className="w-full mt-8">
+      <Tabs defaultValue="profile" className="w-full mt-6">
         <TabsList className={"bg-white"}>
           <TabsTrigger
             value="profile"
+            variant="profilePage"
             className={
-              "bg-white px-10 rounded-md h-10 text-lg hover:cursor-pointer"
+              "bg-white px-6 rounded-md h-10 text-lg hover:cursor-pointer"
             }
           >
-            Profile
+            <div className="flex gap-2">
+              <CircleUser size={24} className="mt-1 translate-y-0.5" />
+              <p>Profile</p>
+            </div>
           </TabsTrigger>
           <TabsTrigger
             value="security"
+            variant="securityPage"
             className={
-              "ml-3 bg-white px-10 rounded-md h-10 text-lg hover:cursor-pointer"
+              "ml-3 bg-white px-6 rounded-md h-10 text-lg hover:cursor-pointer"
             }
           >
-            Security
+            <div className="flex gap-2">
+              <LockKeyhole size={24} className="mt-1 translate-y-0.5" />
+              <p>Security</p>
+            </div>
           </TabsTrigger>
         </TabsList>
 
@@ -299,65 +316,109 @@ const userProfile = () => {
         {/* {security} */}
         <TabsContent value="security">
           {/* {Reset Password} */}
-          <div className="p-4 border border-gray-200 rounded-md">
-            <h2>Reset Password</h2>
-            <div className="flex mt-5">
-              <div>
-                <Input
-                  placeholder="Current Password"
-                  type="password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                />
-                <Input
-                  className="mt-3"
-                  placeholder="New Password"
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                />
-                <Input
-                  className="mt-3"
-                  placeholder="Confirm Password"
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                />
+          <div className="p-7 border border-gray-200 rounded-md">
+            <h2 className="text-xl">Reset Password</h2>
+            <div className="flex justify-between gap-10">
+              <div className="mt-5 w-full">
+                <div className="w-full">
+                  <div className="relative w-full">
+                    <FloatingInput
+                      id="floating-1"
+                      className="mt-1 w-full px-3 text-gray-700 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                      type="password"
+                      value={formData.currentPassword}
+                      onChange={(e) =>
+                        handleChange("currentPassword", e.target.value)
+                      }
+                    />
+                    <FloatingLabel htmlFor="floating-1">
+                      Current Password
+                    </FloatingLabel>
+                  </div>
 
-                <Button
-                  variant="outline"
-                  className="mt-3 mr-3 rounded-md border border-gray-300 text-gray-500"
-                  onClick={handleReset}
-                >
-                  RESET
-                </Button>
-                <Button
-                  variant="outline"
-                  className={`mt-3 border-none rounded-md ${
-                    currentPassword === ""
-                      ? "bg-gray-200"
-                      : "bg-cyan-400 text-white"
-                  }`}
-                  onClick={handleSave}
-                  disabled={currentPassword === ""}
-                >
-                  SAVE CHANGES
-                </Button>
+                  <div className="relative mt-5 w-full">
+                    <FloatingInput
+                      id="floating-2"
+                      className="mt- w-full px-3 text-gray-700 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                      type="password"
+                      value={formData.newPassword}
+                      onChange={(e) =>
+                        handleChange("newPassword", e.target.value)
+                      }
+                    />
+                    <FloatingLabel htmlFor="floating-2">
+                      New Password
+                    </FloatingLabel>
+                  </div>
+
+                  <div className="relative mt-5 w-full">
+                    <FloatingInput
+                      id="floating-3"
+                      className="mt- w-full px-3 text-gray-700 py-4 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0dcaf0]"
+                      type="password"
+                      value={formData.confirmPassword}
+                      onChange={(e) =>
+                        handleChange("confirmPassword", e.target.value)
+                      }
+                    />
+                    <FloatingLabel htmlFor="floating-3">
+                      Confirm Password
+                    </FloatingLabel>
+                  </div>
+
+                  <Button
+                    variant="outline"
+                    className="mt-3 mr-3 rounded-md border border-gray-300 text-gray-500"
+                    onClick={handleReset}
+                  >
+                    RESET
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className={`mt-3 border-none rounded-md ${
+                      formData.currentPassword === ""
+                        ? "bg-gray-200"
+                        : "bg-cyan-400 text-white hover:text-white hover:bg-cyan-500"
+                    }`}
+                    onClick={handleSave}
+                    disabled={formData.currentPassword === "" || loading}
+                  >
+                    SAVE CHANGES
+                  </Button>
+                </div>
+                <div></div>
               </div>
-              <div></div>
+
+              <ul className="w-full mt-5 space-y-3 list-disc">
+                <p className="">Password Requirements:</p>
+                <li className="text-gray-500">
+                  Minimum 8 characters long - the more, the better
+                </li>
+                <li className="text-gray-500">
+                  At least one lowercase & one uppercase character
+                </li>
+                <li className="text-gray-500">
+                  At least one number, symbol, or whitespace character
+                </li>
+              </ul>
             </div>
           </div>
 
           {/* {Two step verfiction} */}
-          <div className="p-4 border border-gray-200 mt-5 rounded-md">
+          <div className="p-7 border border-gray-200 mt-5 rounded-md">
             <div className="flex justify-between">
-              <p>Two-steps verification</p>{" "}
+              <p className="text-xl">Two-steps verification</p>{" "}
               {data?.mfa ? (
                 <Badge variant="destructive" className="bg-green-500">
-                  Enadbled
+                  Enabled
                 </Badge>
               ) : (
-                <Badge variant="destructive">Disabled</Badge>
+                <div className="flex gap-2">
+                  <p className="text-gray-600 text-sm mt-1">2FA</p>
+                  <Badge variant="destructive" className={"bg-red-500"}>
+                    Disabled
+                  </Badge>
+                </div>
               )}
             </div>
             {data?.mfa ? (
@@ -391,14 +452,15 @@ const userProfile = () => {
                         </DialogTitle>
                       </DialogHeader>
                       <div className="grid gap-4">
-                        <div className="grid gap-3">
-                          <Input
-                            id="otp"
-                            type="text"
-                            onChange={(e) => setAuthPassword(e.target.value)}
-                            placeholder="Enter Password"
-                          />
-                        </div>
+                        <Input
+                          id="otp"
+                          type="text"
+                          value={formData.authPassword}
+                          onChange={(e) =>
+                            handleChange("authPassword", e.target.value)
+                          }
+                          placeholder="Enter Password"
+                        />
                       </div>
                       <DialogFooter>
                         <DialogClose asChild>
@@ -413,12 +475,12 @@ const userProfile = () => {
                         <Button
                           type="submit"
                           className={
-                            authPassword === ""
+                            formData.authPassword === ""
                               ? "bg-gray-300"
                               : "bg-cyan-500 hover:bg-cyan-600"
                           }
                           onClick={() => handleGetOpt(data?.mfa)}
-                          disabled={authPassword === ""}
+                          disabled={formData.authPassword === "" || loading}
                         >
                           {loading ? "DISABLING..." : " DISABLE"}
                         </Button>
@@ -435,7 +497,7 @@ const userProfile = () => {
                   2FA adds an additional layer of security to your account by
                   requiring more than just a password to log in.
                 </p>
-                <p className="text-gray-500 mt-3">
+                <p className="text-gray-500 text-sm mt-3">
                   Note : Email and Mobile number should be verified .
                 </p>
                 <Dialog>
@@ -449,7 +511,7 @@ const userProfile = () => {
                       ) : (
                         <Button
                           variant="outline"
-                          className="bg-cyan-400 mt-4 w-74 hover:text-white border-none text-white px-2 rounded-md hover:bg-cyan-500"
+                          className="bg-cyan-400 hover:cursor-pointer mt-4 w-74 hover:text-white border-none text-white px-2 rounded-md hover:bg-cyan-500"
                         >
                           ENABLE TWO-FACTOR AUTHENTICATION
                         </Button>
@@ -465,9 +527,12 @@ const userProfile = () => {
                         <div className="grid gap-3">
                           <Input
                             id="otp"
-                            value={authPassword}
+                            value={formData.authPassword}
                             type="text"
-                            onChange={(e) => setAuthPassword(e.target.value)}
+                            className={"py-4"}
+                            onChange={(e) =>
+                              handleChange("authPassword", e.target.value)
+                            }
                             placeholder="Enter Password"
                             disabled={otpStep}
                           />
@@ -475,9 +540,11 @@ const userProfile = () => {
                             <div className="flex gap-2">
                               <Input
                                 id="otp"
-                                value={otp}
+                                value={formData.otp}
                                 type="number"
-                                onChange={(e) => setOtp(e.target.value)}
+                                onChange={(e) =>
+                                  handleChange("otp", e.target.value)
+                                }
                                 placeholder="Enter OTP"
                                 maxLength={6}
                                 inputMode="numeric"
@@ -486,6 +553,7 @@ const userProfile = () => {
                                 type="button"
                                 variant="outline"
                                 onClick={() => handleGetOpt(data?.mfa)}
+                                disabled={loading}
                               >
                                 {loading ? "Resending OTP..." : "Resend OTP"}
                               </Button>
@@ -500,6 +568,7 @@ const userProfile = () => {
                           <Button
                             variant="outline"
                             onClick={() => setOtpStep(false)}
+                            className={"rounded-md"}
                           >
                             Cancel
                           </Button>
@@ -513,6 +582,7 @@ const userProfile = () => {
                                 : "bg-cyan-500 hover:bg-cyan-600"
                             }
                             onClick={() => handleVerifyOtp()}
+                            disabled={loading}
                           >
                             Enable
                           </Button>
@@ -520,12 +590,12 @@ const userProfile = () => {
                           <Button
                             type="submit"
                             className={
-                              authPassword === ""
-                                ? "bg-gray-300"
-                                : "bg-cyan-500 hover:bg-cyan-600"
+                              formData.authPassword === ""
+                                ? "bg-gray-300 rounded-md"
+                                : "bg-cyan-500 hover:bg-cyan-600  rounded-md"
                             }
                             onClick={() => handleGetOpt()}
-                            disabled={authPassword === ""}
+                            disabled={formData.authPassword === "" || loading}
                           >
                             {loading ? "Getting OTP..." : " GET OTP"}
                           </Button>
@@ -536,23 +606,20 @@ const userProfile = () => {
                 </Dialog>
               </div>
             )}
-
             <p></p>
           </div>
 
           {/* {Device} */}
-          <div className="p-4 border border-gray-200 mt-5 rounded-md">
-            <div className="flex justify-between border-b border-gray-200 py-2">
-              <p>Devices</p>
-              {/* <div onClick={() => handleDelete(data?.id)}>
-                <Button className="bg-red-600 hover:bg-red-700">
-                  KILL ALL SESSIONS
-                </Button>
-              </div> */}
-
+          <div className=" border border-gray-200 mt-5 rounded-md">
+            <div className="flex justify-between border-b border-gray-200 py-6 px-6">
+              <p className="text-xl mt-1">Devices</p>
               <AlertDialog>
-                <AlertDialogTrigger className="bg-red-400 hover:cursor-pointer text-sm hover:bg-red-500 text-white px-4 py-1 rounded-md">
-                  KILL ALL SESSIONS
+                <AlertDialogTrigger className="bg-red-400  hover:cursor-pointer text-sm hover:bg-red-500 text-white px-4 py-2 rounded-md">
+                  <div className="flex gap-2">
+                    {" "}
+                    <Trash2 size={18} />
+                    KILL ALL SESSIONS
+                  </div>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
@@ -578,77 +645,125 @@ const userProfile = () => {
                 </AlertDialogContent>
               </AlertDialog>
             </div>
-            <Table className="w-full">
-              <TableHeader>
-                <TableRow className="border-b border-gray-200">
-                  <TableHead className="w-[100px]">NAME</TableHead>
-                  <TableHead>LOCATION</TableHead>
-                  <TableHead>CREATED AT</TableHead>
-                  <TableHead className="text-right">ACTION</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {table?.data?.map((item, i) => (
-                  <TableRow key={i} className="border-b border-gray-200">
-                    <TableCell className="font-medium">
-                      <p>
-                        <span>{item.os}-</span>
-                        {item.browser}{" "}
-                        <Badge
-                          className={`text-white ${
-                            item.current ? "bg-green-500" : "bg-white"
-                          }`}
-                        >
-                          {item.current ? "Current" : ""}
-                        </Badge>
-                      </p>
-                    </TableCell>
+            <div>
+              <Table className="w-full text-gray-600">
+                <TableHeader>
+                  <TableRow className="border-b border-gray-200 bg-[#f6f6f7]">
+                    <TableHead className="w-[120px] border-r border-gray-200 px-5 py-4 text-gray-600">
+                      NAME
+                    </TableHead>
+                    <TableHead className="w-[100px] border-r border-gray-200 px-5 text-gray-600">
+                      LOCATION
+                    </TableHead>
+                    <TableHead className="w-[40px] border-r border-gray-200 px-5 text-gray-600">
+                      CREATED AT
+                    </TableHead>
+                    <TableHead className="text-center w-[40px] text-gray-600">
+                      ACTION
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
 
-                    <TableCell>
-                      {item.state}, <span>{item.country}</span>
-                    </TableCell>
-                    <TableCell>
-                      {moment(item.createdAt)
-                        .zone(0)
-                        .format("MMM D, YYYY h:mm A")}
-                    </TableCell>
+                <TableBody>
+                  {table?.data?.map((item, i) => (
+                    <TableRow key={i} className="border-b border-gray-200">
+                      <TableCell className="font-medium px-5 py-4">
+                        <p>
+                          <span>{item.os}-</span>
+                          {item.browser}{" "}
+                          <Badge
+                            className={`text-white ${
+                              item.current ? "bg-green-500" : "bg-white"
+                            }`}
+                          >
+                            {item.current ? "Current" : ""}
+                          </Badge>
+                        </p>
+                      </TableCell>
 
-                    <TableCell className="text-right cursor-pointer">
-                      <AlertDialog>
-                        <AlertDialogTrigger className=" hover:cursor-pointer  text-white px-2 py-1 rounded-md">
-                          <Trash2 className="text-red-400" size={18} />
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>
-                              Are you absolutely sure?
-                            </AlertDialogTitle>
-                            <AlertDialogDescription>
-                              This action cannot be undone. This will
-                              permanently delete your account and remove your
-                              data from our servers.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel className={"rounded-md"}>
-                              Cancel
-                            </AlertDialogCancel>
-                            <AlertDialogAction
-                              onClick={() => handleOneDelete(item.id, data.id)}
-                              className={
-                                "bg-red-400 hover:bg-red-500 rounded-md"
-                              }
-                            >
-                              Delete
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
+                      <TableCell className={"px-5"}>
+                        {item.state}, <span>{item.country}</span>
+                      </TableCell>
+                      <TableCell className={"px-5"}>
+                        {moment(item.createdAt)
+                          .zone(0)
+                          .format("MMM D, YYYY h:mm A")}
+                      </TableCell>
+
+                      <TableCell className="cursor-pointer text-center px-5">
+                        <AlertDialog>
+                          <AlertDialogTrigger className="hover:bg-gray-200 hover:cursor-pointer text-center text-white px-2 py-2 rounded-full">
+                            <Trash2 className="text-red-400" size={18} />
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>
+                                Are you absolutely sure?
+                              </AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This action cannot be undone. This will
+                                permanently delete your account and remove your
+                                data from our servers.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel className={"rounded-md"}>
+                                Cancel
+                              </AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() =>
+                                  handleOneDelete(item.id, data.id)
+                                }
+                                className={
+                                  "bg-red-400 hover:bg-red-500 rounded-md"
+                                }
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+                <TableFooter>
+                  <TableRow className="bg-white  dark:bg-[#1c1b22]">
+                    <TableCell colSpan={5} className="text-right py-3 pr-7">
+                      <div className="inline-flex items-center gap-2">
+                        <p className="text-gray-600">Rows per page:</p>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger className="px-2 py-1 border rounded-md">
+                            {size}
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent>
+                            {[5, 10, 15, 20, 50, 100].map((num) => (
+                              <DropdownMenuItem
+                                key={num}
+                                onClick={() => setSize(num)}
+                              >
+                                {num}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                        <p className="ml-10 mr-10">
+                          1-{table?.data?.length} of {table?.data?.length}
+                        </p>
+                        <div className="flex gap-3">
+                          <div className="px-2 py-1 rounded-full hover:cursor-pointer hover:bg-gray-200">
+                            <ChevronLeft size={18} className="mt-1" />
+                          </div>
+                          <div className="px-2 py-1 rounded-full hover:cursor-pointer hover:bg-gray-200">
+                            <ChevronRight size={18} className="mt-1" />
+                          </div>
+                        </div>
+                      </div>
                     </TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableFooter>
+              </Table>
+            </div>
           </div>
         </TabsContent>
       </Tabs>

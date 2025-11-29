@@ -139,6 +139,7 @@ function Sidebar({
   variant = "sidebar",
   collapsible = "offcanvas",
   className,
+  collapsed,
   children,
   ...props
 }) {
@@ -195,7 +196,9 @@ function Sidebar({
       <div
         data-slot="sidebar-gap"
         className={cn(
-          "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear",
+          `relative ${
+            !collapsed ? "w-64" : "w-0"
+          } bg-transparent transition-[width] duration-200 ease-linear`,
           "group-data-[collapsible=offcanvas]:w-0",
           "group-data-[side=right]:rotate-180",
           variant === "floating" || variant === "inset"

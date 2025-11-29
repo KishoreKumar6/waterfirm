@@ -48,7 +48,6 @@ const CustomProfile = () => {
         `${apiEndpointTC}/api/v1/tc/tenant/consumption/range?startDate=${startDate}&endDate=${endDate}`,
         {
           headers: {
-            "Content-Type": "application/json",
             "X-App-Id": 2,
             Authorization: `Bearer ${token}`,
           },
@@ -125,7 +124,7 @@ const CustomProfile = () => {
         )}
       </div>
 
-      <Table className={""}>
+      <Table className={"border"}>
         <TableHeader className={"border-b border-gray-200 bg-gray-50 h-15"}>
           <TableRow className={"border-b border-gray-200  dark:bg-black/50"}>
             <TableHead className={"text-sm w-150 border-r-2"}>Date</TableHead>

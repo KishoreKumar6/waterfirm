@@ -8,7 +8,7 @@ function Table({ className, ...props }) {
   return (
     <div
       data-slot="table-container"
-      className="relative border rounded-md w-full overflow-x-auto"
+      className="relative  w-full overflow-x-auto"
     >
       <table
         data-slot="table"
