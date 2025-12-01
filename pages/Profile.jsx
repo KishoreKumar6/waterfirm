@@ -25,7 +25,6 @@ import { TriangleAlert } from "lucide-react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { UserPen } from "lucide-react";
 import { getHeaders, TOKEN_KEY } from "@/utils/constants";
-
 const Profile = () => {
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -35,7 +34,6 @@ const Profile = () => {
   const [otp, setOtp] = useState("");
   const [flagNo, setFlagNo] = useState(null);
   const [uniqueId, setUniqueId] = useState(null);
-
   const [formData, setFormData] = useState({
     username: data?.name,
     firstName: data?.firstName,
@@ -44,11 +42,10 @@ const Profile = () => {
     phoneNo: data?.phoneNo,
     email: data?.email,
   });
-
+  console.table(formData);
   const fetchData = async () => {
     try {
       const token = localStorage.getItem(TOKEN_KEY);
-
       const response = await axios.get(
         "https://twfroute.perisync.work/api/v1/acc/profile",
         {
@@ -62,11 +59,9 @@ const Profile = () => {
       setLoading(false);
     }
   };
-
   useEffect(() => {
     fetchData();
   }, []);
-
   const handleCancelEdit = () => {
     setEditing(false);
     setFormData({
@@ -78,11 +73,9 @@ const Profile = () => {
       email: data.email,
     });
   };
-
   const handleSaveProfile = async (id) => {
     try {
       const token = localStorage.getItem(TOKEN_KEY);
-
       await axios.put(
         "https://twfroute.perisync.work/api/v1/acc/profile/consumer/update",
         {
@@ -105,17 +98,14 @@ const Profile = () => {
       toast.error("Failed to update profile!");
     }
   };
-
   const handleInput = (key, value) => {
     setFormData({ ...formData, [key]: value });
   };
-
   const handleGetOpt = async (flagNo) => {
     setFlagNo(flagNo);
     setLoading(true);
     try {
       const token = localStorage.getItem(TOKEN_KEY);
-
       const response = await axios.get(
         `https://twfroute.perisync.work/api/v1/acc/profile/toggleEmailMobile?flag=${flagNo}`,
         {
@@ -131,11 +121,10 @@ const Profile = () => {
       setLoading(false);
     }
   };
-
   const handleVerifyOtp = async (flagNo) => {
+    setLoading(true);
     try {
       const token = localStorage.getItem(TOKEN_KEY);
-
       await axios.put(
         "https://twfroute.perisync.work/api/v1/acc/profile/verifyEmailMobile",
         {
@@ -152,13 +141,14 @@ const Profile = () => {
       setEditing(false);
     } catch (error) {
       toast.error("Failed to Verify!");
+    } finally {
+      setLoading(false);
     }
   };
-
   return (
     <div>
       <TabsContent value="profile" className="w-full">
-        <div className="border border-gray-200 rounded-md w-full py-4">
+        <div className="border dark:border-gray-700 border-gray-200 rounded-md w-full py-4">
           <div className=" flex justify-between px-7 py-4 ">
             <h1 className="text-xl">Personal Details</h1>
             {!editing ? (
@@ -188,12 +178,13 @@ const Profile = () => {
               </div>
             )}
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:grid-cols-3 p-7 border-t border-gray-200">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:grid-cols-3 p-7 border-t dark:border-gray-700 border-gray-200">
             <div>
               <p className="text-gray-500">Username</p>
               {editing ? (
                 <Input
                   value={formData?.username}
+                  className={"py-4"}
                   onChange={(e) => handleInput("username", e.target.value)}
                 />
               ) : (
@@ -205,6 +196,7 @@ const Profile = () => {
               {editing ? (
                 <Input
                   value={formData?.firstName}
+                  className={"py-4"}
                   onChange={(e) => handleInput("firstName", e.target.value)}
                 />
               ) : (
@@ -216,6 +208,7 @@ const Profile = () => {
               {editing ? (
                 <Input
                   name="lastName"
+                  className={"py-4"}
                   value={formData.lastName}
                   onChange={(e) => handleInput("lastName", e.target.value)}
                 />
@@ -228,6 +221,7 @@ const Profile = () => {
               {editing ? (
                 <Input
                   name="familySize"
+                  className={"py-4"}
                   value={formData.familySize}
                   onChange={(e) => handleInput("familySize", e.target.value)}
                 />
@@ -235,30 +229,27 @@ const Profile = () => {
                 <p>{data?.familyParticipants}</p>
               )}
             </div>
-
             {/* {Phone No} */}
             <div>
               <div className="flex gap-3">
                 <p className="text-gray-500">Mobile No</p>
-                {data?.phoneNo === "" ? (
+                {data?.phoneNo ? (
+                  ""
+                ) : (
                   <Tooltip>
                     <TooltipTrigger>
-                      <img
-                        src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmY5NTAwIiBkPSJNMTMgOWExIDEgMCAxIDEtMiAwYTEgMSAwIDAgMSAyIDBtLTEgMi43NWEuNzUuNzUgMCAwIDEgLjc1Ljc1djVhLjc1Ljc1IDAgMSAxLTEuNSAwdi01YS43NS43NSAwIDAgMSAuNzUtLjc1Ii8+PHBhdGggZmlsbD0iI2ZmOTUwMCIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMTQuMjcgMy45OTNhMi43NSAyLjc1IDAgMCAwLTQuNTQgMGwtLjQzMi42MzJhNzYgNzYgMCAwIDAtNi45NDQgMTIuNTYzbC0uMDkuMjA4YTIuNTEgMi41MSAwIDAgMCAyLjAyNCAzLjQ5N2E2OS40IDY5LjQgMCAwIDAgMTUuNDI0IDBhMi41MSAyLjUxIDAgMCAwIDIuMDI0LTMuNDk3bC0uMDktLjIwOGE3NiA3NiAwIDAgMC02Ljk0NC0xMi41NjN6bS0zLjMwMi44NDZhMS4yNSAxLjI1IDAgMCAxIDIuMDY0IDBsLjQzMi42MzJhNzQuNCA3NC40IDAgMCAxIDYuODA2IDEyLjMxNWwuMDkuMjA4YTEuMDEgMS4wMSAwIDAgMS0uODE0IDEuNDA4Yy01LjAxNS41Ni0xMC4wNzcuNTYtMTUuMDkyIDBhMS4wMSAxLjAxIDAgMCAxLS44MTUtMS40MDhsLjA5LS4yMDhhNzQuNSA3NC41IDAgMCAxIDYuODA3LTEyLjMxNXoiIGNsaXAtcnVsZT0iZXZlbm9kZCIvPjwvc3ZnPg=="
-                        className=""
-                      />
+                      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmY5NTAwIiBkPSJNMTMgOWExIDEgMCAxIDEtMiAwYTEgMSAwIDAgMSAyIDBtLTEgMi43NWEuNzUuNzUgMCAwIDEgLjc1Ljc1djVhLjc1Ljc1IDAgMSAxLTEuNSAwdi01YS43NS43NSAwIDAgMSAuNzUtLjc1Ii8+PHBhdGggZmlsbD0iI2ZmOTUwMCIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMTQuMjcgMy45OTNhMi43NSAyLjc1IDAgMCAwLTQuNTQgMGwtLjQzMi42MzJhNzYgNzYgMCAwIDAtNi45NDQgMTIuNTYzbC0uMDkuMjA4YTIuNTEgMi41MSAwIDAgMCAyLjAyNCAzLjQ5N2E2OS40IDY5LjQgMCAwIDAgMTUuNDI0IDBhMi41MSAyLjUxIDAgMCAwIDIuMDI0LTMuNDk3bC0uMDktLjIwOGE3NiA3NiAwIDAgMC02Ljk0NC0xMi41NjN6bS0zLjMwMi44NDZhMS4yNSAxLjI1IDAgMCAxIDIuMDY0IDBsLjQzMi42MzJhNzQuNCA3NC40IDAgMCAxIDYuODA2IDEyLjMxNWwuMDkuMjA4YTEuMDEgMS4wMSAwIDAgMS0uODE0IDEuNDA4Yy01LjAxNS41Ni0xMC4wNzcuNTYtMTUuMDkyIDBhMS4wMSAxLjAxIDAgMCAxLS44MTUtMS40MDhsLjA5LS4yMDhhNzQuNSA3NC41IDAgMCAxIDYuODA3LTEyLjMxNXoiIGNsaXAtcnVsZT0iZXZlbm9kZCIvPjwvc3ZnPg==" />
                     </TooltipTrigger>
                     <TooltipContent>
                       <p>Please Add Mobile No</p>
                     </TooltipContent>
                   </Tooltip>
-                ) : (
-                  ""
                 )}
               </div>
               {editing ? (
                 <Input
                   name="phoneNo"
+                  className={"py-4"}
                   value={formData.phoneNo}
                   onChange={(e) => handleInput("phoneNo", e.target.value)}
                 />
@@ -293,7 +284,7 @@ const Profile = () => {
                               <p
                                 id="name-1"
                                 name="name"
-                                className="text-gray-500 border-gray-300 border px-3 py-2 rounded-md"
+                                className="text-gray-500 dark:border-gray-700 border-gray-300 border px-3 py-2 rounded-md"
                               >
                                 {data?.phoneNo}
                               </p>
@@ -312,6 +303,8 @@ const Profile = () => {
                                     type="button"
                                     variant="outline"
                                     onClick={() => handleGetOpt()}
+                                    disabled={loading}
+                                    className={"rounded-md"}
                                   >
                                     {loading
                                       ? "Resending OTP..."
@@ -336,7 +329,7 @@ const Profile = () => {
                             {otpStep ? (
                               <Button
                                 type="submit"
-                                className="bg-green-500 hover:bg-green-600"
+                                className="bg-green-500 hover:bg-green-600 rounded-md"
                                 onClick={() => handleVerifyOtp(2)}
                               >
                                 Verify
@@ -346,6 +339,7 @@ const Profile = () => {
                                 type="submit"
                                 className="bg-green-500 rounded-md hover:bg-green-600"
                                 onClick={() => handleGetOpt(2)}
+                                disabled={loading}
                               >
                                 {loading ? "Getting OTP..." : " GET OTP"}
                               </Button>
@@ -360,7 +354,6 @@ const Profile = () => {
                 </div>
               )}
             </div>
-
             {/* {email id} */}
             <div>
               <div className="flex gap-3">
@@ -370,10 +363,7 @@ const Profile = () => {
                 ) : (
                   <Tooltip>
                     <TooltipTrigger>
-                      <img
-                        src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmY5NTAwIiBkPSJNMTMgOWExIDEgMCAxIDEtMiAwYTEgMSAwIDAgMSAyIDBtLTEgMi43NWEuNzUuNzUgMCAwIDEgLjc1Ljc1djVhLjc1Ljc1IDAgMSAxLTEuNSAwdi01YS43NS43NSAwIDAgMSAuNzUtLjc1Ii8+PHBhdGggZmlsbD0iI2ZmOTUwMCIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMTQuMjcgMy45OTNhMi43NSAyLjc1IDAgMCAwLTQuNTQgMGwtLjQzMi42MzJhNzYgNzYgMCAwIDAtNi45NDQgMTIuNTYzbC0uMDkuMjA4YTIuNTEgMi41MSAwIDAgMCAyLjAyNCAzLjQ5N2E2OS40IDY5LjQgMCAwIDAgMTUuNDI0IDBhMi41MSAyLjUxIDAgMCAwIDIuMDI0LTMuNDk3bC0uMDktLjIwOGE3NiA3NiAwIDAgMC02Ljk0NC0xMi41NjN6bS0zLjMwMi44NDZhMS4yNSAxLjI1IDAgMCAxIDIuMDY0IDBsLjQzMi42MzJhNzQuNCA3NC40IDAgMCAxIDYuODA2IDEyLjMxNWwuMDkuMjA4YTEuMDEgMS4wMSAwIDAgMS0uODE0IDEuNDA4Yy01LjAxNS41Ni0xMC4wNzcuNTYtMTUuMDkyIDBhMS4wMSAxLjAxIDAgMCAxLS44MTUtMS40MDhsLjA5LS4yMDhhNzQuNSA3NC41IDAgMCAxIDYuODA3LTEyLjMxNXoiIGNsaXAtcnVsZT0iZXZlbm9kZCIvPjwvc3ZnPg=="
-                        className=""
-                      />
+                      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmY5NTAwIiBkPSJNMTMgOWExIDEgMCAxIDEtMiAwYTEgMSAwIDAgMSAyIDBtLTEgMi43NWEuNzUuNzUgMCAwIDEgLjc1Ljc1djVhLjc1Ljc1IDAgMSAxLTEuNSAwdi01YS43NS43NSAwIDAgMSAuNzUtLjc1Ii8+PHBhdGggZmlsbD0iI2ZmOTUwMCIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMTQuMjcgMy45OTNhMi43NSAyLjc1IDAgMCAwLTQuNTQgMGwtLjQzMi42MzJhNzYgNzYgMCAwIDAtNi45NDQgMTIuNTYzbC0uMDkuMjA4YTIuNTEgMi41MSAwIDAgMCAyLjAyNCAzLjQ5N2E2OS40IDY5LjQgMCAwIDAgMTUuNDI0IDBhMi41MSAyLjUxIDAgMCAwIDIuMDI0LTMuNDk3bC0uMDktLjIwOGE3NiA3NiAwIDAgMC02Ljk0NC0xMi41NjN6bS0zLjMwMi44NDZhMS4yNSAxLjI1IDAgMCAxIDIuMDY0IDBsLjQzMi42MzJhNzQuNCA3NC40IDAgMCAxIDYuODA2IDEyLjMxNWwuMDkuMjA4YTEuMDEgMS4wMSAwIDAgMS0uODE0IDEuNDA4Yy01LjAxNS41Ni0xMC4wNzcuNTYtMTUuMDkyIDBhMS4wMSAxLjAxIDAgMCAxLS44MTUtMS40MDhsLjA5LS4yMDhhNzQuNSA3NC41IDAgMCAxIDYuODA3LTEyLjMxNXoiIGNsaXAtcnVsZT0iZXZlbm9kZCIvPjwvc3ZnPg==" />
                     </TooltipTrigger>
                     <TooltipContent>
                       <p>Please Add Email Id</p>
@@ -385,6 +375,7 @@ const Profile = () => {
                 <Input
                   name="email"
                   value={formData?.email}
+                  className={"py-4"}
                   onChange={(e) => handleInput("email", e.target.value)}
                 />
               ) : (
@@ -421,7 +412,7 @@ const Profile = () => {
                               <p
                                 id="name-1"
                                 name="name"
-                                className="text-gray-500 border-gray-300 border px-3 py-2 rounded-md"
+                                className="text-gray-500 dark:border-gray-700 border-gray-300 border px-3 py-2 rounded-md"
                               >
                                 {data?.email}
                               </p>
@@ -441,6 +432,7 @@ const Profile = () => {
                                   type="button"
                                   variant="outline"
                                   onClick={() => handleGetOpt()}
+                                  className={"rounded-md"}
                                 >
                                   {loading ? "Resending OTP..." : "Resend OTP"}
                                 </Button>
@@ -461,7 +453,7 @@ const Profile = () => {
                             {otpStep ? (
                               <Button
                                 type="submit"
-                                className="bg-green-500 hover:bg-green-600"
+                                className="bg-green-500 rounded-md hover:bg-green-600"
                                 onClick={() => handleVerifyOtp(1)}
                               >
                                 Verify
@@ -469,7 +461,7 @@ const Profile = () => {
                             ) : (
                               <Button
                                 type="submit"
-                                className="bg-green-500 hover:bg-green-600"
+                                className="bg-green-500 hover:bg-green-600 rounded-md"
                                 onClick={() => handleGetOpt(1)}
                               >
                                 {loading ? "Getting OTP..." : " GET OTP"}
@@ -498,21 +490,20 @@ const Profile = () => {
             </AlertTitle>
           </Alert>
         </div>
-        <div className="border border-gray-200 rounded-md w-full mt-5">
+        <div className="border dark:border-gray-700 border-gray-200 rounded-md w-full mt-5">
           <div className="px-7 py-6">
             <h1 className="text-xl">System Information</h1>
           </div>
-
-          <div className="border-t lg:flex gap-5 border-gray-200 p-7">
+          <div className="border-t lg:flex gap-5 dark:border-gray-700 border-gray-200 p-7">
             <div className="lg:w-100 w-full">
               <p className="text-gray-400 text-xs px-4">Last Updated</p>
-              <p className="border w-full text-gray-400 border-gray-200 rounded-md p-4">
+              <p className="border dark:border-gray-700 w-full text-gray-400 border-gray-200 rounded-md p-4">
                 {moment(data?.updatedAt).zone(0).format("MM/D/YYYY h:mm A")}
               </p>
             </div>
             <div className="lg:w-100 w-full">
               <p className="text-gray-400 text-xs px-4">Role</p>
-              <p className="border text-gray-400 border-gray-200  w-full rounded-md p-4">
+              <p className="border dark:border-gray-700 text-gray-400 border-gray-200  w-full rounded-md p-4">
                 {data?.role === "user" ? "Tenant" : "Admin"}
               </p>
             </div>
@@ -522,5 +513,4 @@ const Profile = () => {
     </div>
   );
 };
-
 export default Profile;

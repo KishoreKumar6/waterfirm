@@ -20,11 +20,11 @@ const AutoGenerate = ({ formData, handleChange }) => {
   const handleLoginPasswordGen = async () => {
     setLoading(true);
     if (
-      formData.firstName === "" ||
-      formData.lastName === "" ||
-      formData.familySize === "" ||
-      formData.newPassword === "" ||
-      formData.confirmPassword === ""
+      !formData.firstName ||
+      !formData.lastName ||
+      !formData.familySize ||
+      !formData.newPassword ||
+      !formData.confirmPassword
     ) {
       toast.error("Please fill in all fields");
       return;
@@ -135,20 +135,20 @@ const AutoGenerate = ({ formData, handleChange }) => {
         </div>
         <Button
           className={` w-full flex justify-center mt-5 hover:cursor-pointer rounded-md ${
-            formData.firstName === "" ||
-            formData.lastName === "" ||
-            formData.familySize === "" ||
-            formData.newPassword === "" ||
-            formData.confirmPassword === ""
+            !formData.firstName ||
+            !formData.lastName ||
+            !formData.familySize ||
+            !formData.newPassword ||
+            !formData.confirmPassword
               ? "bg-gray-300"
               : "bg-cyan-400 hover:bg-cyan-500"
           }`}
           disabled={
-            formData.firstName === "" ||
-            formData.lastName === "" ||
-            formData.familySize === "" ||
-            formData.newPassword === "" ||
-            formData.confirmPassword === ""
+            !formData.firstName ||
+            !formData.lastName ||
+            !formData.familySize ||
+            !formData.newPassword ||
+            !formData.confirmPassword
           }
           onClick={() => handleLoginPasswordGen()}
         >

@@ -51,12 +51,15 @@ function Calendar({
         ...formatters,
       }}
       classNames={{
-        root: cn("w-fit border", defaultClassNames.root),
+        root: cn("w-fit border dark:border-gray-700", defaultClassNames.root),
         months: cn(
           "flex gap-4 flex-col md:flex-row relative",
           defaultClassNames.months
         ),
-        month: cn("flex flex-col w-full gap-4 ", defaultClassNames.month),
+        month: cn(
+          "flex flex-col dark:bg-[#1f1d36] w-full gap-4 ",
+          defaultClassNames.month
+        ),
         nav: cn(
           "flex  items-center  gap-1 w-full absolute top-0 inset-x-0 justify-between",
           defaultClassNames.nav
@@ -95,9 +98,12 @@ function Calendar({
           defaultClassNames.caption_label
         ),
         table: "w-full border-collapse",
-        weekdays: cn("flex  border-gray-100 ", defaultClassNames.weekdays),
+        weekdays: cn(
+          "flex  border-gray-100 dark:border-gray-700",
+          defaultClassNames.weekdays
+        ),
         weekday: cn(
-          "text-muted-foreground border-r border-b flex-1 font-normal py-1  text-lg select-none",
+          "text-muted-foreground border-r border-b dark:border-gray-700 flex-1 font-normal py-1  text-lg select-none",
           defaultClassNames.weekday
         ),
         week: cn("flex w-full ", defaultClassNames.week),
@@ -110,7 +116,7 @@ function Calendar({
           defaultClassNames.week_number
         ),
         day: cn(
-          "relative w-full border border-gray-100 h-20 p-0 text-center [&:last-child[data-selected=true]_button]:rounded-r-md group/day aspect-square select-none",
+          "relative w-full border border-gray-100 dark:border-gray-700 h-20 p-0 text-center [&:last-child[data-selected=true]_button]:rounded-r-md group/day aspect-square select-none",
           props.showWeekNumber
             ? "[&:nth-child(2)[data-selected=true]_button]:rounded-l-md"
             : "[&:first-child[data-selected=true]_button]:rounded-l-md",

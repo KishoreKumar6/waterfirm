@@ -2,7 +2,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
 import { Button } from "@/components/ui/button";
 import {
   Bar,
@@ -22,7 +21,12 @@ import CustomCalender from "@/components/CustomCalender";
 import { Icon } from "@iconify/react";
 import { Card, CardDescription } from "@/components/ui/card";
 import MonthChart from "./MonthChart";
-import { TOKEN_KEY, getHeaders, PUBLIC_ENDPOINT } from "@/utils/constants";
+import {
+  TOKEN_KEY,
+  getHeaders,
+  PUBLIC_ENDPOINT,
+  monthNameChart,
+} from "@/utils/constants";
 
 const Analytics = () => {
   const [monthData, setMonth] = useState(null);
@@ -64,20 +68,7 @@ const Analytics = () => {
   };
 
   const yearStart = yearData?.events?.map((item) => ({
-    start: [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "July",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ],
+    start: monthNameChart.monthNameHalf,
     consumption: Number(item.title),
   }));
 
@@ -100,27 +91,14 @@ const Analytics = () => {
     setYearOfYear(yearOfYear - 1);
   };
 
-  const monthName = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
+  const monthName = monthNameChart.monthNameFull;
 
   return (
-    <div className="w-full mt-6 max-w-7xl min-h-150 mx-auto overflow-auto border border-gray-200 p-7 rounded-md ">
+    <div className="w-full mt-6 max-w-7xl min-h-150 mx-auto overflow-auto border border-gray-200 dark:border-gray-700 p-7 rounded-md ">
       <Tabs defaultValue="month" className="min-w-[800px] relative">
         <TabsList className="absolute top-0 bg-white right-0 z-50">
           <div onClick={() => setShowCustomTab(false)}>
-            <div className="border rounded-l-sm hover:cursor-pointer">
+            <div className="border dark:border-gray-700 rounded-l-sm hover:cursor-pointer">
               <TabsTrigger
                 value="month"
                 className={`shadow-none hover:bg-gray-100 h-10 w-10 px-7 py-1 rounded-l-sm  hover:cursor-pointer ${
@@ -132,7 +110,7 @@ const Analytics = () => {
             </div>
           </div>
           <div
-            className="border hover:cursor-pointer"
+            className="border dark:border-gray-700 hover:cursor-pointer"
             onClick={() => setShowCustomTab(false)}
           >
             <TabsTrigger
@@ -143,7 +121,7 @@ const Analytics = () => {
             </TabsTrigger>
           </div>
           {closeCustomTab && (
-            <div className="border rounded-r-sm hover:cursor-pointer">
+            <div className="border dark:border-gray-700 rounded-r-sm hover:cursor-pointer">
               <TabsTrigger
                 value="custom"
                 className={
@@ -168,11 +146,11 @@ const Analytics = () => {
           <Tabs defaultValue="calendar" className="w-full relative">
             {!showCustomTab && (
               <TabsList
-                className={`absolute top-0  bg-white shadow-none border-gray-300 rounded-sm ${
+                className={`absolute top-0  bg-white shadow-none dark:border-gray-700 border-gray-300 rounded-sm ${
                   closeCustomTab ? "right-51" : "right-32"
                 }`}
               >
-                <div className="border rounded-l-sm hover:cursor-pointer">
+                <div className="border dark:border-gray-700 rounded-l-sm hover:cursor-pointer">
                   <TabsTrigger
                     value="calendar"
                     className={
@@ -187,7 +165,7 @@ const Analytics = () => {
                     />
                   </TabsTrigger>
                 </div>
-                <div className="border">
+                <div className="border dark:border-gray-700">
                   <TabsTrigger
                     value="barChart"
                     className={
@@ -202,7 +180,7 @@ const Analytics = () => {
                     />
                   </TabsTrigger>
                 </div>
-                <div className="border rounded-r-sm ">
+                <div className="border dark:border-gray-700 rounded-r-sm ">
                   <TabsTrigger
                     value="lineChart"
                     className={
@@ -244,15 +222,17 @@ const Analytics = () => {
               <TabsContent value="calendar" className="mt-5 relative">
                 <div className=" w-full relative">
                   <div>
-                    <div className="grid grid-cols-4 border border-gray-200 h-full ">
+                    <div className="grid grid-cols-4 border dark:border-gray-700 border-gray-200 h-full ">
                       {monthName?.map((item, i) => (
                         <div key={i}>
                           <Card
                             className={
-                              "border-r rounded-none shadow-none px-2 h-25"
+                              "border-r dark:border-gray-700 rounded-none shadow-none px-2 h-25 dark:bg-[#1f1d36] "
                             }
                           >
-                            <CardDescription className={"text-black"}>
+                            <CardDescription
+                              className={"text-black dark:text-gray-300"}
+                            >
                               <p>{item}</p>
                             </CardDescription>
                           </Card>
@@ -274,7 +254,10 @@ const Analytics = () => {
             )}
 
             {/* {BarChart} */}
-            <TabsContent value="barChart" className="w-full border px-3">
+            <TabsContent
+              value="barChart"
+              className="w-full dark:border-gray-700 border px-3"
+            >
               {yearData?.events === null ? (
                 <div className="flex items-center justify-center  h-100">
                   <p>No Events Found In This Year</p>
@@ -320,7 +303,10 @@ const Analytics = () => {
             </TabsContent>
 
             {/* {lineChart} */}
-            <TabsContent value="lineChart" className="w-full  border px-3">
+            <TabsContent
+              value="lineChart"
+              className="w-full dark:border-gray-700  border px-3"
+            >
               {yearData?.events === null ? (
                 <div className="flex items-center justify-center  h-100">
                   <p>No Events Found In This Year</p>
@@ -393,7 +379,7 @@ const Analytics = () => {
               <TabsList
                 className={"bg-white dark:bg-black/1 text-black w-full"}
               >
-                <Button className="absolute top-0 rounded-sm border border-gray-200 h-10 right-0 bg-cyan-50 hover:bg-cyan-200 text-cyan-500 hover:text-cyan-600">
+                <Button className="absolute top-0 rounded-sm border dark:border-gray-700 border-gray-200 h-10 right-0 bg-cyan-50 hover:bg-cyan-200 text-cyan-500 hover:text-cyan-600">
                   Custom
                 </Button>
                 <CustomCalender />

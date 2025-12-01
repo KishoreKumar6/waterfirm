@@ -24,8 +24,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import moment from "moment";
-import { getHeaders, TOKEN_KEY } from "@/utils/constants";
-
+import { getHeaders, TOKEN_KEY, monthNameChart } from "@/utils/constants";
+import TenantHomeHero from "./TenantHomeHero";
 const Tenant = () => {
   const [data, setData] = useState(null);
   const [month, setMonth] = useState(null);
@@ -36,12 +36,10 @@ const Tenant = () => {
   const [formattedDate, setFormattedDate] = useState("October 2025");
   const [apiMonth, setApiMonth] = useState("10/2025");
   const PUBLIC_ENDPOINT = process.env.NEXT_PUBLIC_API_ENDPOINT_TC;
-
   const formattedStartDate = new Date().toLocaleDateString("en-US", {
     month: "2-digit",
     year: "numeric",
   });
-
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -60,9 +58,74 @@ const Tenant = () => {
 
     fetchData();
   }, []);
-
   // {monthly}
-
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const token = localStorage.getItem(TOKEN_KEY);
+        const response = await axios.get(
+          `${PUBLIC_ENDPOINT}/api/v1/tc/tenant/twoMonths?startDate=${formattedStartDate}&endDate=${apiMonth}`,
+          {
+            headers: getHeaders(token),
+          }
+        );
+        let prevMonthSeries = response?.data?.events
+          ?.filter((item, idx) => {
+            let d = new Date(item.start);
+            if (d.getMonth() !== Number(apiMonth?.split("/")?.[0]) - 1) {
+              console.log("matched prev");
+              return true;
+            }
+          })
+          .map((it, idx) => {
+            return Number(it.title);
+          });
+        let currMonthSeries = response?.data?.events
+          ?.filter((item, idx) => {
+            let d = new Date(item.start);
+            if (d.getMonth() === Number(apiMonth?.split("/")?.[0]) - 1) {
+              console.log("matched curr");
+              return true;
+            }
+          })
+          .map((it, idx) => {
+            return Number(it.title);
+          });
+        console.log("series: ", prevMonthSeries, currMonthSeries);
+        const maxLength = Math.max(
+          prevMonthSeries.length,
+          currMonthSeries.length
+        );
+        console.log(
+          "prev month",
+          moment.months(Number(apiMonth?.split("/")?.[0]) - 1)
+        );
+        console.log(
+          "prev month",
+          moment.months(Number(formattedStartDate?.split("/")?.[0]) - 1)
+        );
+        const prevMonthName = moment(formattedStartDate, "MM/YYYY").format(
+          "MMMM"
+        );
+        const currMonthName = moment(apiMonth, "MM/YYYY").format("MMMM");
+        const mergedChartData = Array.from({ length: maxLength }, (_, i) => {
+          const entry = { start: i + 1 };
+          if (prevMonthSeries[i] !== undefined) {
+            entry[prevMonthName] = prevMonthSeries[i];
+          }
+          if (currMonthSeries[i] !== undefined) {
+            entry[currMonthName] = currMonthSeries[i];
+          }
+          return entry;
+        });
+        console.log("merged", mergedChartData);
+        setMonth(mergedChartData);
+      } catch (err) {
+        toast.error("Failed to fetch data");
+      }
+    };
+    fetchData();
+  }, [apiMonth, formattedStartDate]);
   // {yearly}
   useEffect(() => {
     const fetchData = async () => {
@@ -83,7 +146,6 @@ const Tenant = () => {
 
     fetchData();
   }, []);
-
   const chartConfig = {
     desktop: {
       label: "Desktop",
@@ -94,7 +156,6 @@ const Tenant = () => {
       color: "#60a5fa",
     },
   };
-
   const handleSelect = (newDate) => {
     if (!newDate) return;
     const uiFormat = newDate.toLocaleDateString("en-US", {
@@ -111,197 +172,33 @@ const Tenant = () => {
     setOpen(false);
     handleMonChange(newDate);
   };
-
-  const days = Array.from({ length: 31 }, (_, i) => i + 1);
-  const monthData = days.map((day) => {
-    const event = month?.events?.find(
-      (item) => Number(item.start.slice(8, 10)) === day
-    );
-    return {
-      start: day,
-      end: event?.end,
-      value: Number(event?.title),
-      consumption: event?.title,
-    };
-  });
-
+  // const days = Array.from({ length: 31 }, (_, i) => i + 1);
+  // const monthData = days.map((day) => {
+  //   const event = month?.events?.find(
+  //     (item) => Number(item.start.slice(8, 10)) === day
+  //   );
+  //   return {
+  //     start: day,
+  //     end: event?.end,
+  //     value: Number(event?.title),
+  //     consumption: event?.title,
+  //   };
+  // });
   const yearData = year?.events?.PreviousYear?.map((item) => ({
-    start: [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ],
+    start: monthNameChart.monthNameHalf,
     2024: Number(item.title),
   }));
-
-  // const handleMonChange = (newMonth) => {
-  //   if (!newMonth) return;
-
-  //   const startDate = newMonth.toLocaleDateString("en-US", {
-  //     month: "2-digit",
-  //     year: "numeric",
-  //   });
-  //   const endDate = formattedDate;
-  //   fetch(
-  //     `${PUBLIC_ENDPOINT}/api/v1/tc/tenant/twoMonths?startDate=${startDate}&endDate=${apiMonth}`,
-  //     {
-  //       method: "GET",
-  //       headers: {
-  //         "X-App-Id": 2,
-  //         Authorization: `Bearer ${localStorage.getItem(TOKEN_KEY)}`,
-  //       },
-  //     }
-  //   )
-  //     .then((res) => {
-  //       if (!res.ok) throw new Error("Network response was not ok");
-  //       return res.json();
-  //     })
-  //     .then((data) => {
-  //       console.log("API response:", data);
-  //       setMonth(data);
-  //     })
-  //     .catch((err) => {
-  //       console.error("Fetch error:", err);
-  //     });
-  // };
-
   return (
-    <div className="mt-3 lg:mt-3">
-      {/* {Header} */}
-
+    <div className="mt-3 lg:mt-3 ">
       {/* {Body} */}
       <div className="w-full">
-        <div className="py-5 gap-5 lg:flex max-w-7xl mx-auto justify-between">
-          {/* {left} */}
-          <div className="text-center md:flex justify-around w-full lg:w-4/5 py-5 border rounded-md border-gray-200">
-            <div className="pb-5 px-4 relative">
-              <h2 className="text-gray-400 ">Consumption Comparison</h2>
-              <div className="flex mt-5 justify-between gap-8 ">
-                <div>
-                  <div className="flex gap-2 ">
-                    <div className="bg-green-100 h-7 rounded-sm p-1">
-                      <Icon
-                        icon="line-md:speedometer-loop"
-                        width="20"
-                        height="18"
-                        className=" text-green-500"
-                      />
-                    </div>
-                    <p className="text-gray-500 text-sm mt-1">Current Month</p>
-                  </div>
-                  <p className="text-lg text-left mt-2">
-                    {data?.currentBillValue?.billValue || "0"} L
-                  </p>
-                  <p className="text-sm text-gray-400 text-left mt-2">
-                    {data?.currentBillValue?.billValue || "0"} INR
-                  </p>
-                </div>
-
-                <div className="border-r ml-1 border-gray-300"></div>
-                {/* <div className="">
-                  <p className="absolute justify-center">vs</p>
-                </div> */}
-                <div>
-                  <div className="flex gap-2">
-                    <p className="text-gray-500 text-sm mt-1">Previous Month</p>
-                    <div className="bg-red-100 h-7 rounded-sm p-1">
-                      <Icon
-                        icon="line-md:speedometer-loop"
-                        width="20"
-                        height="18"
-                        className=" text-red-500"
-                      />
-                    </div>
-                  </div>
-                  <p className="text-lg  text-right mt-2">
-                    {data?.previousMonthBillValue?.billValue || "0"} L
-                  </p>
-                  <p className="text-sm text-gray-400 text-right mt-2">
-                    {data?.currentBillValue?.billValue || "0"} INR
-                  </p>
-                </div>
-              </div>
-              <div className="w-full bg-red-500 h-2.5 mt-3 rounded-full border-gray-300"></div>
-            </div>
-            <div className="border border-gray-100 hidden md:block"></div>
-            <div className="text-center md:w-1/5 mt-7">
-              <div className="flex justify-center ">
-                <div className="bg-orange-100 px-3 py-3 rounded-full">
-                  <Icon
-                    icon="simple-line-icons:speedometer"
-                    width="18"
-                    height="18"
-                    className="text-orange-500"
-                  />
-                </div>
-              </div>
-              <div className="mt-3">
-                <p>{data?.todayAvg === null ? "0" : data?.totalAvg || "0"} L</p>
-                <p className="text-gray-500 text-sm">Daily Average</p>
-              </div>
-            </div>
-          </div>
-          {/* <div className="border border-gray-200"></div> */}
-
-          {/* {right} */}
-          <div className="lg:w-[85%] w-full text-white border mt-5 pb-6 lg:pb-0 lg:mt-0 border-gray-200 bg-[#00cfe8] lg:p-5 p-3 rounded-md">
-            <div className="flex justify-between">
-              <div className="mt-7 lg:mt-4">
-                <p className="text-xl font-semibold">
-                  Flat & Floor No: {data?.flatNo}-{data?.floorNo}
-                </p>
-                <p className="text-sm">
-                  Total of 0 meters has been installed in my property.
-                </p>
-              </div>
-              <img
-                src="https://development.d2eau5x2ip1t36.amplifyapp.com/images/meter.png"
-                className="w-30 h-30 -mt-4"
-              />
-            </div>
-            <div className="grid md:grid-cols-1 mt-5 md:mt-0 lg:grid-cols-2 gap-5">
-              <div className="flex gap-3">
-                <div className="bg-[#00b6cc] px-2 rounded-sm py-0.5">---</div>
-                <p>Serial No</p>
-              </div>
-              <div className="flex gap-3">
-                <div className="bg-[#00b6cc] px-2 rounded-sm py-0.5 text-sm">
-                  --- L
-                </div>
-                <p>Meter Reading</p>
-              </div>
-              <div className="flex gap-3">
-                <div className="bg-[#00b6cc] px-2 rounded-sm py-0.5 text-sm">
-                  Invalid date
-                </div>
-                <p>Last Updated</p>
-              </div>
-              <div className="flex gap-3">
-                <div className="bg-[#00b6cc] px-2 rounded-sm py-0.5 text-sm">
-                  Nov 24, 2025 10:20 AM
-                </div>
-                <p>Last Sync</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
+        <TenantHomeHero data={data} />
         {/* {monthly consumption} */}
         <div className="max-w-7xl mx-auto relative ">
-          <div className=" border border-gray-200 rounded-md">
-            <div className="flex justify-between border-b border-gray-200 py-7 px-5">
+          <div className=" border border-gray-200 dark:border-gray-700 rounded-md">
+            <div className="flex justify-between border-b dark:border-gray-700 border-gray-200 py-7 px-5">
               <p className="text-xl">Monthly Consumption</p>
             </div>
-
             <div className="px-5 py-3 pb-4 overflow-auto">
               <div className="flex justify-between mt-3 min-w-[800px] scrollbar-thin">
                 <p className="text-[18px] px-1">Nov 2025</p>
@@ -315,7 +212,7 @@ const Tenant = () => {
                         <Button
                           variant="outline"
                           id="date"
-                          className="w-48 justify-between font-normal rounded-md border border-gray-300"
+                          className="w-48 justify-between font-normal rounded-md border border-gray-300 dark:border-gray-700"
                         >
                           {formattedDate || "Select date"}
                           <ChevronDownIcon />
@@ -334,7 +231,6 @@ const Tenant = () => {
                           onMonthChange={(m) => {
                             setMonthState(m);
                             // handleMonChange(m);
-
                             const uiFormat = m.toLocaleDateString("en-US", {
                               month: "long",
                               year: "numeric",
@@ -371,7 +267,6 @@ const Tenant = () => {
                   </div>
                 </div>
               </div>
-
               <ChartContainer
                 config={chartConfig}
                 className="h-[400px] lg:w-full min-w-[900px]"
@@ -379,7 +274,7 @@ const Tenant = () => {
                 <LineChart
                   accessibilityLayers
                   data={month}
-                  margin={{ top: 25, right: 25, left: 10, bottom: 20 }}
+                  margin={{ top: 25, right: 55, left: 10, bottom: 20 }}
                 >
                   <XAxis dataKey="start" stroke="#6b7280" />
                   <YAxis
@@ -409,7 +304,7 @@ const Tenant = () => {
                       content={({ x, y, value }) => (
                         <g>
                           <rect
-                            x={x - 9}
+                            x={x - 0}
                             y={y - 20}
                             width={20}
                             height={20}
@@ -417,7 +312,7 @@ const Tenant = () => {
                             rx={8}
                           />
                           <text
-                            x={x + 0}
+                            x={x + 9}
                             y={y - 5}
                             fill="white"
                             fontSize={12}
@@ -429,7 +324,6 @@ const Tenant = () => {
                       )}
                     />
                   </Line>
-
                   <Line
                     dataKey={moment(apiMonth, "MM/YYYY").format("MMMM")}
                     type="monotone"
@@ -445,7 +339,7 @@ const Tenant = () => {
                       content={({ x, y, value }) => (
                         <g>
                           <rect
-                            x={x - 15}
+                            x={x - 0}
                             y={y - 20}
                             width={40}
                             height={20}
@@ -453,7 +347,7 @@ const Tenant = () => {
                             rx={4}
                           />
                           <text
-                            x={x + 5}
+                            x={x + 20}
                             y={y - 5}
                             fill="white"
                             fontSize={12}
@@ -481,11 +375,10 @@ const Tenant = () => {
             </div>
           </div>
         </div>
-
         {/* {Yearly Consumption} */}
         <div className="max-w-7xl mx-auto overflow-x-auto">
-          <div className=" border border-gray-200 mt-5 pb-3 rounded-md  min-w-[800px]">
-            <div className="flex justify-between border-b border-gray-200 pb-3">
+          <div className=" border dark:border-gray-700 border-gray-200 mt-5 pb-3 rounded-md  min-w-[800px]">
+            <div className="flex justify-between border-b dark:border-gray-700 border-gray-200 pb-3">
               <p className="text-lg px-5 py-3 mt-4">Yearly Consumption</p>
             </div>
             <ChartContainer
@@ -495,7 +388,7 @@ const Tenant = () => {
               <LineChart
                 accessibilityLayer
                 data={yearData}
-                margin={{ top: 25, right: 25, left: 25, bottom: 20 }}
+                margin={{ top: 25, right: 55, left: 25, bottom: 20 }}
               >
                 <XAxis dataKey="start" stroke="#6b7280" />
                 <YAxis
@@ -520,10 +413,11 @@ const Tenant = () => {
                     offset={12}
                     className="fill-foreground"
                     fontSize={12}
+                    viewBox={{}}
                     content={({ x, y, value }) => (
                       <g>
                         <rect
-                          x={x - 15}
+                          x={x - 0}
                           y={y - 20}
                           width={40}
                           height={20}
@@ -531,7 +425,7 @@ const Tenant = () => {
                           rx={4}
                         />
                         <text
-                          x={x + 5}
+                          x={x + 20}
                           y={y - 5}
                           fill="white"
                           fontSize={12}
@@ -563,5 +457,4 @@ const Tenant = () => {
     </div>
   );
 };
-
 export default Tenant;

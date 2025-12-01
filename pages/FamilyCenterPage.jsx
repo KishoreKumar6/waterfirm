@@ -4,23 +4,10 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import axios from "axios";
 import { Badge } from "@/components/ui/badge";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { MoreVerticalIcon, SquarePen } from "lucide-react";
+import { MoreVerticalIcon } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -48,14 +35,9 @@ import {
 import { Icon } from "@iconify/react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Alert, AlertTitle } from "@/components/ui/alert";
-import {
-  AlertCircleIcon,
-  Copy,
-  ToggleLeft,
-  RotateCcw,
-  Trash2,
-} from "lucide-react";
+import { AlertCircleIcon } from "lucide-react";
 import { TOKEN_KEY, getHeaders, PUBLIC_ENDPOINT } from "@/utils/constants";
+import FamilyCard from "./FamilyCard";
 
 const Family = () => {
   const [size, setSize] = useState(5);
@@ -65,7 +47,7 @@ const Family = () => {
     firstName: "",
     lastName: "",
     email: "",
-    contact: "",
+    phoneNo: "",
   });
 
   console.log(formData, "data");
@@ -76,8 +58,6 @@ const Family = () => {
       [key]: value,
     }));
   };
-
-  const PUBLIC_ENDPOINT = process.env.NEXT_PUBLIC_API_ENDPOINT_TC;
 
   const fetchData = () => {
     try {
@@ -102,10 +82,10 @@ const Family = () => {
   const handleAddProfile = async () => {
     setLoading(true);
     if (
-      formData.firstName === "" ||
-      formData.lastName === "" ||
-      formData.email === "" ||
-      formData.contact === ""
+      !formData.firstName ||
+      !formData.lastName ||
+      !formData.email ||
+      !formData.phoneNo
     ) {
       toast.error("Fill all the field");
       setLoading(false);
@@ -113,14 +93,13 @@ const Family = () => {
     }
     try {
       const token = localStorage.getItem(TOKEN_KEY);
-
       const response = await axios.post(
         `${PUBLIC_ENDPOINT}/api/v1/acc/tanent`,
         {
           firstName: formData.firstName,
           lastName: formData.lastName,
           email: formData.email,
-          phoneNo: formData.contact,
+          phoneNo: formData.phoneNo,
         },
         {
           headers: getHeaders(token),
@@ -192,10 +171,10 @@ const Family = () => {
   const handleUpdateProfile = async (item) => {
     setLoading(true);
     if (
-      formData.firstName === "" ||
-      formData.lastName === "" ||
-      formData.email === "" ||
-      formData.contact === ""
+      !formData.firstName ||
+      !formData.lastName ||
+      !formData.email ||
+      !formData.phoneNo
     ) {
       toast.error("Fill all the field");
       setLoading(false);
@@ -211,6 +190,12 @@ const Family = () => {
         }
       );
       fetchData();
+      setFormData({
+        firstName: "",
+        lastName: "",
+        email: "",
+        phoneNo: "",
+      });
       toast.success("Profile Updated Successfully!...");
     } catch (err) {
       toast.error("Failed to update data");
@@ -246,7 +231,7 @@ const Family = () => {
               <Button
                 variant="outline"
                 className={
-                  "bg-cyan-400 rounded-md text-white hover:bg-cyan-500 hover:cursor-pointer hover:text-white"
+                  "bg-cyan-400 rounded-md text-white hover:bg-cyan-500 hover:cursor-pointer hover:text-white dark:bg-cyan-400 dark:hover:bg-cyan-500"
                 }
               >
                 + ADD MEMBER
@@ -274,7 +259,7 @@ const Family = () => {
                 />
                 <Input
                   placeholder="Contact *"
-                  onChange={(e) => handleChange("contact", e.target.value)}
+                  onChange={(e) => handleChange("phoneNo", e.target.value)}
                   className={"py-4"}
                 />
               </div>
@@ -284,19 +269,19 @@ const Family = () => {
                     <Button
                       type="submit"
                       className={`bg-cyan-500 rounded-md hover:bg-cyan-600 ${
-                        formData.firstName === "" ||
-                        formData.lastName === "" ||
-                        formData.email === "" ||
-                        formData.contact === ""
+                        !formData.firstName ||
+                        !formData.lastName ||
+                        !formData.email ||
+                        !formData.phoneNo
                           ? "bg-gray-100 text-gray-500 hover:bg-gray-100"
                           : ""
                       }`}
                       onClick={() => handleAddProfile()}
                       disabled={
-                        formData.firstName === "" ||
-                        formData.lastName === "" ||
-                        formData.email === "" ||
-                        formData.contact === "" ||
+                        !formData.firstName ||
+                        !formData.lastName ||
+                        !formData.email ||
+                        !formData.phoneNo ||
                         loading
                       }
                     >
@@ -320,7 +305,7 @@ const Family = () => {
             <Card
               key={i}
               className={
-                "w-full p-0 pt-2 border rounded-md shadow-none border-gray-200 relative"
+                "w-full p-0 pt-2 border rounded-md shadow-none border-gray-200 relative dark:bg-[#1f1d36] dark:border-gray-700"
               }
             >
               <CardHeader className={"p-0 pt-2"}>
@@ -338,272 +323,35 @@ const Family = () => {
                     <div>
                       <DropdownMenu modal={false}>
                         <DropdownMenuTrigger asChild>
-                          <div className="absolute right-2 z-100 px-1 py-1 hover:bg-gray-100 rounded-full hover:cursor-pointer">
+                          <div className="absolute right-2 z-100 px-1 py-1 dark:hover:bg-gray-700 hover:bg-gray-100 rounded-full hover:cursor-pointer">
                             <MoreVerticalIcon className="text-gray-400 hover:cursor-pointer" />
                           </div>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
-                          className="w-40 border-gray-200"
+                          className="w-40 border-gray-200 dark:border-gray-700"
                           align="end"
                         >
-                          <DropdownMenuGroup>
-                            {/* {Edit} */}
-                            <Sheet>
-                              <SheetTrigger
-                                className={
-                                  "hover:bg-cyan-50 hover:text-cyan-500 pl-3 hover:cursor-pointer dark:hover:bg-gray-800 text-sm w-full pr-28 py-2 text-gray-600 rounded-md"
-                                }
-                                onClick={() => handleEditButton(item)}
-                              >
-                                <SquarePen size={18} />
-                                <p className="absolute top-2.5 right-21 text-[17px]">
-                                  Edit
-                                </p>
-                              </SheetTrigger>
-                              <SheetContent side="top" className={"z-100"}>
-                                <SheetHeader>
-                                  <SheetTitle>
-                                    Update Family Member Info
-                                  </SheetTitle>
-                                </SheetHeader>
-                                <div className="grid grid-cols-2 auto-rows-min gap-6 px-4">
-                                  <Input
-                                    placeholder="First Name *"
-                                    value={formData.firstName}
-                                    className={"py-4"}
-                                    onChange={(e) =>
-                                      handleChange("firstName", e.target.value)
-                                    }
-                                  />
-                                  <Input
-                                    value={formData.lastName}
-                                    placeholder="Last Name *"
-                                    className={"py-4"}
-                                    onChange={(e) =>
-                                      handleChange("lastName", e.target.value)
-                                    }
-                                  />
-                                  <Input
-                                    value={formData.email}
-                                    placeholder="Email *"
-                                    className={"py-4"}
-                                    onChange={(e) =>
-                                      handleChange("email", e.target.value)
-                                    }
-                                  />
-                                  <Input
-                                    value={formData.contact}
-                                    placeholder="Contact *"
-                                    className={"py-4"}
-                                    onChange={(e) =>
-                                      handleChange("contact", e.target.value)
-                                    }
-                                  />
-                                </div>
-                                <SheetFooter>
-                                  <div className={"flex justify-end gap-5"}>
-                                    <SheetClose asChild>
-                                      <Button
-                                        type="submit"
-                                        className={`bg-cyan-500 rounded-md hover:bg-cyan-600 ${
-                                          formData.firstName === "" ||
-                                          formData.lastName === "" ||
-                                          formData.email === "" ||
-                                          formData.contact === ""
-                                            ? "bg-gray-100 text-gray-500 hover:bg-gray-100"
-                                            : ""
-                                        }`}
-                                        onClick={() =>
-                                          handleUpdateProfile(item)
-                                        }
-                                        disabled={
-                                          formData.firstName === "" ||
-                                          formData.lastName === "" ||
-                                          formData.email === "" ||
-                                          formData.contact === "" ||
-                                          loading
-                                        }
-                                      >
-                                        Update
-                                      </Button>
-                                    </SheetClose>
-
-                                    <SheetClose asChild>
-                                      <Button
-                                        variant="outline"
-                                        className={"rounded-md"}
-                                      >
-                                        Close
-                                      </Button>
-                                    </SheetClose>
-                                  </div>
-                                </SheetFooter>
-                              </SheetContent>
-                            </Sheet>
-
-                            {/* {copy} */}
-                            <DropdownMenuItem
-                              onClick={() => {
-                                navigator.clipboard.writeText(
-                                  `Username: ${item.name} Email: ${item.email} PhoneNo: ${item.phoneNo} Password: ${item.password}`
-                                );
-                                toast.success("Data Copied");
-                              }}
-                              className={
-                                "dark:hover:bg-gray-800 text-gray-600 hover:bg-cyan-50 hover:text-cyan-500 pl-3"
-                              }
-                            >
-                              <div className=" hover:text-cyan-500 hover:cursor-pointer hover:bg-cyan-50">
-                                <Copy size={20} className="text-black" />
-                                <p className="absolute top-0.5 right-17.5 text-[17px]">
-                                  Copy
-                                </p>
-                              </div>
-                            </DropdownMenuItem>
-
-                            {/* {deactivate} */}
-                            <DropdownMenuItem asChild>
-                              <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    className={`w-full hover:text-cyan-500 text-gray-600 hover:bg-cyan-50 hover:cursor-pointer rounded-md  ${
-                                      item.active ? "pr-20" : "pr-24"
-                                    }`}
-                                  >
-                                    <ToggleLeft />
-                                    <p className="text-[16px]">
-                                      {item.active ? "Deactivate" : "Activate"}
-                                    </p>
-                                  </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                  <AlertDialogHeader>
-                                    <AlertDialogTitle>
-                                      Confirmation
-                                    </AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                      Would you like to deactivate the account ?
-                                    </AlertDialogDescription>
-                                  </AlertDialogHeader>
-                                  <AlertDialogFooter>
-                                    <AlertDialogCancel className={"rounded-md"}>
-                                      Cancel
-                                    </AlertDialogCancel>
-                                    <AlertDialogAction
-                                      onClick={() =>
-                                        handleDeactivateProfile(
-                                          item.id,
-                                          item.active
-                                        )
-                                      }
-                                      className={`text-white rounded-md hover:text-white ${
-                                        item.active
-                                          ? "bg-red-500  hover:bg-red-600"
-                                          : " bg-green-500 hover:bg-green-600"
-                                      }`}
-                                    >
-                                      {item.active ? "Deactivate" : "Activate"}
-                                    </AlertDialogAction>
-                                  </AlertDialogFooter>
-                                </AlertDialogContent>
-                              </AlertDialog>
-                            </DropdownMenuItem>
-                            {/* {reset} */}
-                            <DropdownMenuItem asChild>
-                              <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    className={
-                                      "w-full pr-28 text-red-400 hover:cursor-pointer hover:bg-red-50 hover:text-red-500 rounded-md"
-                                    }
-                                  >
-                                    <RotateCcw />
-                                    <p className="text-[16px]">Reset</p>
-                                  </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                  <AlertDialogHeader>
-                                    <AlertDialogTitle>
-                                      Confirmation
-                                    </AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                      Would you like to reset the account ?
-                                    </AlertDialogDescription>
-                                  </AlertDialogHeader>
-                                  <AlertDialogFooter>
-                                    <AlertDialogCancel className={"rounded-md"}>
-                                      Cancel
-                                    </AlertDialogCancel>
-                                    <AlertDialogAction
-                                      onClick={() =>
-                                        handleResetProfile(item.id)
-                                      }
-                                      className={
-                                        "bg-red-500 rounded-md text-white hover:bg-red-600 hover:text-white"
-                                      }
-                                    >
-                                      Reset
-                                    </AlertDialogAction>
-                                  </AlertDialogFooter>
-                                </AlertDialogContent>
-                              </AlertDialog>
-                            </DropdownMenuItem>
-                            {/* {delete} */}
-                            <DropdownMenuItem asChild>
-                              <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                  <Button
-                                    variant="none"
-                                    className={
-                                      "border-none w-full dark:hover:bg-gray-800 hover:bg-red-50 hover:cursor-pointer pr-27 text-red-400 hover:text-red-500 rounded-md"
-                                    }
-                                  >
-                                    <Trash2 />
-                                    <p className="text-[16px]">Delete</p>
-                                  </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                  <AlertDialogHeader>
-                                    <AlertDialogTitle>
-                                      Are you absolutely sure?
-                                    </AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                      This action cannot be undone. This will
-                                      permanently delete your account and remove
-                                      your data from our servers.
-                                    </AlertDialogDescription>
-                                  </AlertDialogHeader>
-                                  <AlertDialogFooter>
-                                    <AlertDialogCancel className={"rounded-md"}>
-                                      Cancel
-                                    </AlertDialogCancel>
-                                    <AlertDialogAction
-                                      onClick={() =>
-                                        handleDeleteProfile(item.id)
-                                      }
-                                      className={
-                                        "bg-red-500 rounded-md hover:bg-red-600 text-white"
-                                      }
-                                    >
-                                      Delete
-                                    </AlertDialogAction>
-                                  </AlertDialogFooter>
-                                </AlertDialogContent>
-                              </AlertDialog>
-                            </DropdownMenuItem>
-                          </DropdownMenuGroup>
+                          <FamilyCard
+                            formData={formData}
+                            item={item}
+                            handleEditButton={handleEditButton}
+                            handleDeactivateProfile={handleDeactivateProfile}
+                            handleChange={handleChange}
+                            handleDeleteProfile={handleDeleteProfile}
+                            handleUpdateProfile={handleUpdateProfile}
+                            handleResetProfile={handleResetProfile}
+                            loading={loading}
+                          />
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
                   )}
                 </div>
                 <div className="flex gap-5 px-5 mt-3 relative">
-                  <Avatar className="w-20 h-20">
+                  <Avatar className="w-20 h-20 dark:bg-[#4a5072]">
                     <AvatarImage
                       src={item.url}
-                      className="w-20 h-20 object-cover rounded-full"
+                      className="w-20 h-20 object-cover rounded-full "
                     />
                     <AvatarFallback>{item.firstName[0]}</AvatarFallback>
                   </Avatar>
@@ -615,7 +363,7 @@ const Family = () => {
                   )}
 
                   <div>
-                    <div className="flex text-xl gap-2 mt-4">
+                    <div className="flex text-xl gap-2 flex-wrap mt-4">
                       <p>{item.firstName}</p>
                       <p>{item.lastName}</p>
                     </div>
@@ -624,14 +372,16 @@ const Family = () => {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-sm text-gray-500 space-y-2">
+                <div className="text-sm dark:text-gray-400 text-gray-500 space-y-2">
                   <div className="flex gap-2">
                     <Icon
                       icon="material-symbols-light:mail-outline"
                       width="18"
                       height="18"
                     />
-                    <p className="text-[13px]">{item.email || "---"}</p>
+                    <p className="text-[13px] dark:text-gray-400">
+                      {item.email || "---"}
+                    </p>
                     <div>
                       {item.emailVerified ? (
                         <Tooltip>
@@ -657,7 +407,7 @@ const Family = () => {
                   </div>
                   <p className="text-[13px]">
                     Password:{" "}
-                    {item.password === "" ? (
+                    {!item.password ? (
                       <Badge variant="destructive" className={"bg-red-400"}>
                         Locked
                       </Badge>

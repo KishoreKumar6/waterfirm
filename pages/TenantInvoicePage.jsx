@@ -59,7 +59,7 @@ const MyBillPage = () => {
         <p className="p-7 text-lg">Invoices</p>
       </div>
       <Table className={"w-full mx-auto"}>
-        <TableHeader className="border-b border-gray-300 bg-gray-50 dark:bg-[#1c1b22]">
+        <TableHeader className="border-b dark:bg-[#4a5072] dark:border-gray-700 border-gray-300 bg-gray-50">
           <TableRow className="border-b border-gray-300">
             <TableHead className="w-[300px] text-sm py-5 pl-7">ID</TableHead>
             <TableHead className="w-[300px] py-5 text-xs">AMOUNT</TableHead>
@@ -71,16 +71,16 @@ const MyBillPage = () => {
             </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody className="border-b border-gray-300 py-3">
+        <TableBody className="border-b dark:border-gray-700 border-gray-300 py-3">
           {billData?.data?.map((bill, i) => (
             <TableRow key={i} className="py-3">
-              <TableCell className="font-medium text-gray-600 py-4 pl-7">
+              <TableCell className="font-medium dark:text-gray-200 text-gray-600 py-4 pl-7">
                 {bill.billId}
               </TableCell>
-              <TableCell className="font-medium text-gray-600">
+              <TableCell className="font-medium dark:text-gray-200 text-gray-600">
                 {bill.amount}
               </TableCell>
-              <TableCell className="font-medium text-xs text-gray-600">
+              <TableCell className="font-medium dark:text-gray-200 text-xs text-gray-600">
                 {moment(bill.createdAt).zone(0).format("MMM D, YYYY h:mm A")}
               </TableCell>
               <TableCell className="font-medium flex justify-center ">
@@ -89,7 +89,7 @@ const MyBillPage = () => {
                     <DropdownMenuTrigger asChild>
                       <div
                         className={
-                          "rounded-full text-gray-600 hover:cursor-pointer rotate-90"
+                          "rounded-full text-gray-600 hover:cursor-pointer rotate-90 dark:text-gray-200"
                         }
                       >
                         <MoreHorizontalIcon className="mt-1" size={18} />
@@ -121,10 +121,12 @@ const MyBillPage = () => {
           ))}
         </TableBody>
         <TableFooter>
-          <TableRow className="bg-white  dark:bg-[#1c1b22]">
+          <TableRow className="bg-white  dark:bg-[#1f1d36]">
             <TableCell colSpan={5} className="text-right py-3 pr-7">
               <div className="inline-flex items-center gap-2">
-                <p className="text-gray-600">Rows per page:</p>
+                <p className="text-gray-600 dark:text-gray-200">
+                  Rows per page:
+                </p>
                 <DropdownMenu>
                   <DropdownMenuTrigger className="px-2 py-1 border rounded-md">
                     {size}

@@ -11,7 +11,12 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { FloatingInput, FloatingLabel } from "@/components/floatingLabel";
 import AutoGeneratePage from "@/pages/AutoGeneratePage";
-import { PUBLIC_ENDPOINT, TOKEN_KEY, getHeaders } from "@/utils/constants";
+import {
+  PUBLIC_ENDPOINT,
+  TOKEN_KEY,
+  getHeaders,
+  pathName,
+} from "@/utils/constants";
 
 export default function Home() {
   const router = useRouter();
@@ -75,7 +80,7 @@ export default function Home() {
         return;
       }
       toast.success("Login successful!");
-      router.push("/tenant-home");
+      router.push(pathName.tenantHome);
     } catch (error) {
       toast.error("Login failed. Please check your credentials.");
     } finally {
@@ -87,6 +92,7 @@ export default function Home() {
     setLoading(true);
     if (!formData.emailOrMobile) {
       toast.error("Please fill in all fields");
+      setLoading(false);
       return;
     }
     const payload = {
@@ -117,6 +123,7 @@ export default function Home() {
     setLoading(true);
     if (!formData.otp) {
       toast.error("Please Fill OTP");
+      setLoading(false);
       return;
     }
     const payload = {
@@ -134,9 +141,8 @@ export default function Home() {
           headers: getHeaders(token),
         }
       );
-
       toast.success("Login Successfully!...");
-      router.push("/tenant-home");
+      router.push(pathName.tenantHome);
     } catch (error) {
       toast.error("Login failed. Please check your credentials.");
     } finally {
@@ -147,7 +153,7 @@ export default function Home() {
     "https://development.d2eau5x2ip1t36.amplifyapp.com/images/apartments.png";
 
   return (
-    <section className="">
+    <section>
       <div className="flex w-full items-center md:px-0 px-5">
         {/* {left side} */}
         <div className="w-full hidden font-jakarta-sans! left-login min-h-screen bg-[#1c2536]  items-center lg:flex justify-center">

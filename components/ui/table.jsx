@@ -12,7 +12,10 @@ function Table({ className, ...props }) {
     >
       <table
         data-slot="table"
-        className={cn("w-ful caption-bottom text-sm", className)}
+        className={cn(
+          "w-full dark:border-gray-700 caption-bottom text-sm",
+          className
+        )}
         {...props}
       />
     </div>
@@ -23,7 +26,7 @@ function TableHeader({ className, ...props }) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b", className)}
+      className={cn("[&_tr]:border-b dark:border-gray-700", className)}
       {...props}
     />
   );
@@ -33,7 +36,10 @@ function TableBody({ className, ...props }) {
   return (
     <tbody
       data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0 ", className)}
+      className={cn(
+        "[&_tr:last-child]:border-0 dark:border-gray-700",
+        className
+      )}
       {...props}
     />
   );
@@ -44,7 +50,7 @@ function TableFooter({ className, ...props }) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "bg-muted/50 border-t font-medium [&>tr]:last:border-b-0 ",
+        "bg-muted/50 border-t dark:border-gray-700 font-medium [&>tr]:last:border-b-0 ",
         className
       )}
       {...props}
@@ -57,7 +63,7 @@ function TableRow({ className, ...props }) {
     <tr
       data-slot="table-row"
       className={cn(
-        "hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors ",
+        "hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors dark:border-gray-700",
         className
       )}
       {...props}

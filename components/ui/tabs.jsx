@@ -20,7 +20,7 @@ function TabsList({ className, ...props }) {
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "bg-muted text-muted-foreground inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px]",
+        "bg-muted text-muted-foreground inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px] dark:bg-[#1f1d36]",
         className
       )}
       {...props}
@@ -47,7 +47,7 @@ function TabsTrigger({ variant = "default", className, ...props }) {
       data-slot="tabs-trigger"
       className={cn(
         // base styles
-        "inline-flex items-center justify-center gap-1.5 h-10 text-sm font-medium whitespace-nowrap transition-[color,box-shadow]  border-transparent text-gray-500 dark:text-muted-foreground focus-visible:ring-[3px] focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "inline-flex items-center justify-center gap-1.5 h-10 text-sm font-medium whitespace-nowrap transition-[color,box-shadow]  border-transparent text-gray-500 dark:text-muted-foreground focus-visible:ring-[3px] focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 ",
 
         // active state styles
         " dark:data-[state=active]:bg-input/30 dark:data-[state=active]:text-foreground dark:data-[state=active]:border-input",
@@ -57,11 +57,11 @@ function TabsTrigger({ variant = "default", className, ...props }) {
 
         // variants
         variant === "profilePage" &&
-          "px-6 text-lg bg-white data-[state=active]:text-white data-[state=active]:bg-cyan-400",
+          "px-6 text-lg dark:bg-[#1f1d36] data-[state=active]:text-white data-[state=active]:bg-cyan-400 dark:data-[state=active]:bg-cyan-400",
         variant === "securityPage" &&
-          "px-10 text-lg bg-white data-[state=active]:text-white data-[state=active]:bg-cyan-400",
+          "px-10 text-lg dark:bg-[#1f1d36] data-[state=active]:text-white data-[state=active]:bg-cyan-400 dark:data-[state=active]:bg-cyan-400",
         variant === "default" &&
-          "data-[state=active]:bg-cyan-50 data-[state=active]:text-cyan-500 data-[state=active]:border-cyan-200",
+          "data-[state=active]:bg-cyan-50 data-[state=active]:text-cyan-500 data-[state=active]:border-cyan-200 dark:bg-[#1f1d36] dark:data-[state=active]:text-cyan-400 dark:data-[state=active]:bg-[#1a3952]",
 
         className
       )}

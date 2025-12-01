@@ -84,11 +84,11 @@ const MonthChart = ({ setCloseCustomTab, showCustomTab, closeCustomTab }) => {
       <Tabs defaultValue="calendar" className="w-full relative shadow-none">
         {!showCustomTab && (
           <TabsList
-            className={`absolute top-0  bg-white shadow-none border-gray-300 rounded-sm ${
+            className={`absolute top-0  bg-white shadow-none dark:border-gray-700 border-gray-300 rounded-sm ${
               closeCustomTab ? "right-51" : "right-32"
             }`}
           >
-            <div className="border rounded-l-sm hover:cursor-pointer">
+            <div className="border dark:border-gray-700 rounded-l-sm hover:cursor-pointer">
               <TabsTrigger
                 value="calendar"
                 className={
@@ -103,7 +103,7 @@ const MonthChart = ({ setCloseCustomTab, showCustomTab, closeCustomTab }) => {
                 />
               </TabsTrigger>
             </div>
-            <div className="border">
+            <div className="border dark:border-gray-700">
               <TabsTrigger
                 value="barchart"
                 className={
@@ -118,7 +118,7 @@ const MonthChart = ({ setCloseCustomTab, showCustomTab, closeCustomTab }) => {
                 />
               </TabsTrigger>
             </div>
-            <div className="border rounded-r-sm ">
+            <div className="border dark:border-gray-700 rounded-r-sm ">
               <TabsTrigger
                 value="lineChart"
                 className={
@@ -169,7 +169,7 @@ const MonthChart = ({ setCloseCustomTab, showCustomTab, closeCustomTab }) => {
                 setDate(m);
                 // handleMonChange(m);
               }}
-              className="w-full mx-auto "
+              className="w-full mx-auto dark:bg-[#1f1d36] dark:border-gray-700"
               buttonVariant="ghost"
               itemTitle={eventsByDate}
               monthFormat={monthFormat}
@@ -181,13 +181,13 @@ const MonthChart = ({ setCloseCustomTab, showCustomTab, closeCustomTab }) => {
         {/* {barchart} */}
         <TabsContent value="barchart" className="w-full">
           {monthData?.events === null ? (
-            <div className="flex items-center justify-center border h-100">
+            <div className="flex items-center justify-center border dark:border-gray-700 h-100">
               <p>No Events Found In This Month</p>
             </div>
           ) : (
             <ChartContainer
               config={chartConfig}
-              className=" w-full h-[400px] border border-gray-200"
+              className=" w-full h-[400px] border dark:border-gray-700 border-gray-200"
             >
               <BarChart
                 accessibilityLayer
@@ -228,13 +228,13 @@ const MonthChart = ({ setCloseCustomTab, showCustomTab, closeCustomTab }) => {
         {/* {linechart} */}
         <TabsContent value="lineChart" className="w-full">
           {monthData?.events === null ? (
-            <div className="flex items-center justify-center border h-100">
+            <div className="flex items-center justify-center border dark:border-gray-700 h-100">
               <p>No Events Found In This Month</p>
             </div>
           ) : (
             <ChartContainer
               config={chartConfig}
-              className="h-[400px] w-full border border-gray-200 px-3"
+              className="h-[400px] w-full border border-gray-200 dark:border-gray-700 px-3"
             >
               <LineChart
                 accessibilityLayer
@@ -297,7 +297,7 @@ const MonthChart = ({ setCloseCustomTab, showCustomTab, closeCustomTab }) => {
 
         {showCustomTab && (
           <TabsList className={"bg-white dark:bg-black/1 text-black w-full"}>
-            <Button className="absolute top-0 rounded-sm border border-gray-200 h-10 right-0 bg-cyan-50 hover:bg-cyan-200 text-cyan-500 hover:text-cyan-600">
+            <Button className="absolute top-0 rounded-sm border dark:border-gray-700 border-gray-200 h-10 right-0 bg-cyan-50 hover:bg-cyan-200 text-cyan-500 hover:text-cyan-600">
               Custom
             </Button>
             <CustomCalender />

@@ -9,9 +9,6 @@ import axios from "axios";
 import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-
-import { useRouter } from "next/navigation";
-
 import {
   Dialog,
   DialogClose,
@@ -58,7 +55,7 @@ export default function Layout({ children }) {
   }, []);
 
   const handleRequest = async () => {
-    if (title === "" || description === "") {
+    if (!title || !description) {
       toast("Please fill the title and description.");
       return;
     }
@@ -82,7 +79,7 @@ export default function Layout({ children }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col px-5">
+    <div className="min-h-screen flex flex-col px-5 dark:bg-[#1f1d36]">
       <div className="flex flex-col w-full flex-1">
         <SidebarProvider>
           <Sidebar
@@ -156,7 +153,7 @@ export default function Layout({ children }) {
                         <Button
                           type="submit"
                           onClick={() => handleRequest()}
-                          disabled={title === "" || description === ""}
+                          disabled={!title || !description}
                           className="bg-cyan-500 hover:bg-cyan-600 rounded-md"
                         >
                           Request

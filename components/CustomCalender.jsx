@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableFooter,
   TableHead,
@@ -15,13 +14,10 @@ import axios from "axios";
 import {
   Pagination,
   PaginationContent,
-  PaginationEllipsis,
   PaginationItem,
-  PaginationLink,
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { set } from "date-fns";
 import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 
@@ -36,7 +32,7 @@ const CustomProfile = () => {
   console.log(startSlice, endSlice, "slice");
 
   const fetchData = async () => {
-    if (startDate === null || endDate === null) {
+    if (!startDate || !endDate) {
       toast.error("Please fill all the field");
       return;
     }
@@ -72,14 +68,14 @@ const CustomProfile = () => {
     setEndSlice(endSlice + 10);
   };
   const handleClearButton = () => {
+    setStartDate("");
+    setEndDate("");
     setMonth(null);
     setClearButton(false);
   };
 
   console.log(startDate, "startdate");
   console.log(endSlice, "slice");
-
-  // ${startDate && endDate ? "mt-150" : "mt-40"}
 
   return (
     <div className={`w-full`}>
@@ -91,6 +87,7 @@ const CustomProfile = () => {
             placeholder="date"
             onChange={(e) => setStartDate(e.target.value)}
             className={"py-4 w-60"}
+            value={startDate}
           />
         </div>
         <div>
@@ -100,6 +97,7 @@ const CustomProfile = () => {
             placeholder="date"
             onChange={(e) => setEndDate(e.target.value)}
             className={"py-4 w-60"}
+            value={endDate}
           />
         </div>
         {clearButton ? (
@@ -124,10 +122,22 @@ const CustomProfile = () => {
         )}
       </div>
 
-      <Table className={"border"}>
-        <TableHeader className={"border-b border-gray-200 bg-gray-50 h-15"}>
-          <TableRow className={"border-b border-gray-200  dark:bg-black/50"}>
-            <TableHead className={"text-sm w-150 border-r-2"}>Date</TableHead>
+      <Table className={"border dark:hover:bg-gray-800"}>
+        <TableHeader
+          className={
+            "border-b border-gray-200 dark:hover:bg-gray-800 bg-gray-50 h-15"
+          }
+        >
+          <TableRow
+            className={
+              "border-b dark:hover:bg-gray-800 border-gray-200  dark:bg-black/50"
+            }
+          >
+            <TableHead
+              className={"text-sm w-150 border-r-2 dark:hover:bg-gray-800"}
+            >
+              Date
+            </TableHead>
             <TableHead className={"w-150 text-xs"}>
               CONSUMPTION (LITRES)
             </TableHead>

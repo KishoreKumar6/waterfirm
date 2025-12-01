@@ -31,11 +31,11 @@ export default function Fullscreen({ width = 28, fullscreenContainer }) {
   return (
     <button
       onClick={handleFullScreen}
-      className=" rounded cursor-pointer text-black  ml-2"
+      className=" rounded cursor-pointer text-black ml-2"
     >
       {!screen ? (
         <div className="hover:bg-gray-100 hidden md:block dark:hover:bg-gray-800 rounded-full px-2 py-2">
-          <div className="border-2 border-gray-500 rounded-sm px-0.5">
+          <div className="border-2 border-gray-500 dark:border-gray-400 rounded-sm px-0.5">
             <Icon
               icon="tdesign:fullscreen"
               width="18"
