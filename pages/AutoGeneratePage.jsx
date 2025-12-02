@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { PUBLIC_ENDPOINT, getHeaders, TOKEN_KEY } from "@/utils/constants";
 
-const AutoGenerate = ({ formData, handleChange }) => {
+const AutoGenerate = ({ formData, handleChange, setAutoGenerate }) => {
   const handleLoginPasswordGen = async () => {
     setLoading(true);
     if (

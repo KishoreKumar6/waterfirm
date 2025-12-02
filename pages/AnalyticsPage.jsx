@@ -200,7 +200,7 @@ const Analytics = () => {
                   width="24"
                   height="24"
                   onClick={() => handleRightYear()}
-                  className={`cursor-pointer hover:bg-gray-100 rounded-full ${
+                  className={`cursor-pointer hover:bg-gray-100 rounded-full dark:hover:bg-gray-700 ${
                     yearOfYear === 2022 ? "text-gray-500" : ""
                   }`}
                 />
@@ -209,7 +209,7 @@ const Analytics = () => {
                   icon="iconamoon:arrow-right-2-bold"
                   width="24"
                   height="24"
-                  className={`cursor-pointer hover:bg-gray-100 rounded-full ${
+                  className={`cursor-pointer dark:hover:bg-gray-700 hover:bg-gray-100 rounded-full ${
                     yearOfYear === 2025 ? "text-gray-500" : ""
                   }`}
                   onClick={() => handleLeftYear()}

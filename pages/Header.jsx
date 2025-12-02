@@ -254,15 +254,15 @@ const Header = () => {
             </div>
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent className="px-3 py-3 border-gray-200 w-80 mt-5 lg:mr-40 mr-0">
-            <DropdownMenuLabel>
+          <DropdownMenuContent className="px-3 dark:bg-[#1f1d36] py-3 border-gray-200 dark:border-gray-700 w-80 mt-5 lg:mr-40 mr-0">
+            <DropdownMenuLabel className={"dark:bg-[#1f1d36]"}>
               <div className="flex justify-between">
                 <p className="text-lg">Reminder</p>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-sm hover:bg-white  dark:bg-gray-800 px-0 py-0">
-              <ul className="list-disc hover:bg-white text-gray-500 pl-4 space-y-1 py-3">
+            <DropdownMenuItem className="text-sm hover:bg-white dark:bg-gray-800 px-0 py-0">
+              <ul className="list-disc hover:bg-white dark:hover:bg-[#1f1d36] text-gray-500 dark:text-gray-300 pl-4 space-y-1 py-3 dark:bg-[#1f1d36]">
                 <li>
                   Unlock the full potential of your account by verifying your
                   email address and mobile number! Here’s what you gain.
@@ -278,7 +278,7 @@ const Header = () => {
               className="text-sm bg-white px-0 py-0 hover:bg-white dark:bg-gray-800"
               onSelect={() => router.push(pathName.userProfile)}
             >
-              <Button className="w-full flex justify-center bg-cyan-400 hover:bg-cyan-500 rounded-md hover:cursor-pointer">
+              <Button className="w-full flex justify-center bg-cyan-400 hover:bg-cyan-500 dark:text-white rounded-md hover:cursor-pointer">
                 Verify
               </Button>
             </DropdownMenuItem>

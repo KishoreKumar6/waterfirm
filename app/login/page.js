@@ -43,7 +43,6 @@ export default function Home() {
     ipAddress: "106.51.216.16",
     fbToken: "",
   };
-
   const handleChange = (key, value) => {
     setFormData((prev) => ({
       ...prev,
@@ -268,6 +267,7 @@ export default function Home() {
                       <AutoGeneratePage
                         formData={formData}
                         handleChange={handleChange}
+                        setAutoGenerate={setAutoGenerate}
                       />
                     </div>
                   ) : (
